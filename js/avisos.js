@@ -11,7 +11,7 @@
   const CANAL = 'https://ntfy.sh/tania-web-6e751f323a59';                  // canal de avisos (el mismo nombre se escribe en la app ntfy)
   const ESPERA = 4;                                                        // segundos con la página a la vista antes de dar la visita por buena
   const ALTO_IMPOSIBLE = 3500;                                             // ninguna pantalla real es tan alta: es un robot "fotografiando" la página
-  const MAXIMO = 10;                                                       // tope de avisos por visita (el resumen final no cuenta)
+  const MAXIMO = 20;                                                       // tope de avisos por visita (el resumen final no cuenta)
 
   const local = /localhost|127\.0\.0\.1/.test(location.hostname);          // ¿estás probando en tu ordenador?
   const forzar = local && location.search.includes('avisos=forzar');       // solo en local: ?avisos=forzar permite probar los avisos
@@ -134,7 +134,12 @@
     });
   }, 1000);
 
-  // 3) AL PULSAR ALGO IMPORTANTE: CV, WhatsApp, tu email o LinkedIn
+  // 3) AL PULSAR ALGO IMPORTANTE: un proyecto, CV, WhatsApp, tu email o LinkedIn
+  const PROYECTOS = { 'open-house-madrid': 'Open House Madrid', 'sud-club': 'SUD CLUB', 'liv-golf': 'LIV Golf Valderrama', // carpeta de cada proyecto → nombre
+                      'planazo': 'PLANAZO', 'entzun': 'ENTZUN', 'calcula-lo-tuyo': 'Calcula lo tuyo',
+                      'estrella-damm-n-a-andalucia-masters': 'Estrella Damm N.A. Andalucía Masters',
+                      'open-house-malaga': 'Open House Málaga', 'fit-bites': 'Fit Bites', 'la-nueva-linea': 'La Nueva Línea' };
+                      // al publicar un proyecto nuevo, añádelo aquí
   let cambiandoDePagina = false;                                           // ¿se va a otra página de tu web?
   document.addEventListener('click', e => {
     if (!e.isTrusted) return;                                              // clics inventados por código: no cuentan
@@ -149,7 +154,17 @@
     if (importante) {
       confirmar();                                                         // quien pulsa esto es una persona: no hace falta esperar
       avisar(importante[0], importante[1], [importante[2] + ' · ' + aparato, envio(), procedencia()], importante[3]);
-    } else if (a.origin === location.origin && a.target !== '_blank') {    // enlace a otra página tuya
+      return;
+    }
+    if (a.origin !== location.origin) return;                              // enlace a otra web: nada más que hacer
+    const carpeta = (a.pathname.match(/^\/([^/]+)\/(?:index\.html)?$/) || [])[1]; // carpeta a la que lleva el enlace
+    if (PROYECTOS.hasOwnProperty(carpeta) && a.pathname !== location.pathname) { // ¿ha pinchado en un proyecto?
+      confirmar();                                                         // quien pincha es una persona
+      avisar('proy-' + carpeta, 'Han pinchado en ' + PROYECTOS[carpeta],
+        ['Desde ' + (esInicio ? 'la portada' : pagina), envio()], 'art');
+      apuntar('abre-' + a.pathname, '1');                                  // al llegar no se repite el "Están viendo"
+    }
+    if (a.target !== '_blank') {                                           // enlace a otra página tuya en la misma pestaña
       cambiandoDePagina = true;                                            // para no mandar el resumen todavía
       setTimeout(() => { cambiandoDePagina = false; }, 3000);              // por si al final no cambia
     }
