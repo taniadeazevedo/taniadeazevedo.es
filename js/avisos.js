@@ -1,7 +1,7 @@
 /* ============================================================
    AVISOS AL MÓVIL (ntfy): te llega una notificación cuando una persona visita tu portfolio.
-   No se guarda ni se pide nada que identifique a nadie (ni nombre, ni IP): solo qué hace en la web,
-   con qué aparato y navegador, su idioma, su zona horaria y de dónde llega.
+   Cuenta qué hace en la web, con qué aparato y navegador, su idioma, su zona horaria, de dónde llega
+   y su CIUDAD APROXIMADA (la calcula el servicio get.geojs.io a partir de la IP; la IP no se manda al canal).
    FILTRO DE ROBOTS: solo avisa si la pestaña se ve unos segundos Y hay ratón, toque, rueda o teclado.
    ENLACES CON ETIQUETA: taniadeazevedo.es/?de=nombre → el aviso dice "Envío: nombre".
    Para no avisarte de tus propias visitas: abre una vez https://taniadeazevedo.es/?soyyo en cada dispositivo tuyo.
@@ -56,6 +56,19 @@
   const ficha = () => [[aparato, navegador, sistema, screen.width + '×' + screen.height].filter(Boolean).join(' · '),
                        [navigator.language, zona].filter(Boolean).join(' · ')]; // dos líneas: aparato / idioma y zona
 
+  // CIUDAD APROXIMADA (se consulta una sola vez por visita y solo cuando ya es una persona)
+  const sitio = () => leer('ciudad') ? 'Cerca de ' + leer('ciudad') : ''; // línea de la ciudad (vacía si no se sabe)
+  const buscarCiudad = () => {
+    if (leer('ciudad') !== null) return Promise.resolve();                 // ya se consultó en esta visita
+    const corte = new AbortController();                                   // permite cancelar la consulta
+    const reloj = setTimeout(() => corte.abort(), 2500);                   // si tarda más de 2,5 s, se abandona
+    return fetch('https://get.geojs.io/v1/ip/geo.json', { signal: corte.signal, credentials: 'omit', referrerPolicy: 'no-referrer' }) // sin cookies ni dirección de origen
+      .then(r => r.ok ? r.json() : null)                                   // respuesta en formato de datos
+      .then(d => { if (d) apuntar('ciudad', [d.city || d.region, d.country_code].filter(Boolean).join(', ')); }) // solo ciudad y país: la IP se descarta
+      .catch(() => {})                                                     // si falla (o hay bloqueador), el aviso sale sin ciudad
+      .finally(() => clearTimeout(reloj));                                 // se apaga el reloj
+  };
+
   // ENVÍO DE UN AVISO (una sola vez por visita y por clave)
   const hechos = new Set();                                                // avisos ya mandados desde esta página
   const avisar = (clave, titulo, lineas, emoji) => {
@@ -76,16 +89,20 @@
   const pagina = document.title.split('–')[0].split('·')[0].trim() || 'tu web'; // nombre corto de la página
   const esInicio = location.pathname === '/' || /^\/index\.html?$/.test(location.pathname); // ¿es la portada?
   let confirmada = false;                                                  // ¿visita ya dada por buena?
+  let pendiente = null;                                                    // aviso de apertura que espera a saber la ciudad
+  const soltar = () => { if (pendiente) { const mandar = pendiente; pendiente = null; mandar(); } }; // lo manda (una vez)
   const confirmar = () => {                                                // da la visita por buena y avisa
     if (confirmada) return;
     confirmada = true;
     apuntar('persona', '1');                                               // se recuerda para las siguientes páginas
     apuntar('paginas', Number(leer('paginas') || 0) + 1);                  // una página más vista
     const primera = !leer('primera'); apuntar('primera', '1');             // ¿es el primer aviso de la visita?
-    avisar('abre-' + location.pathname,
+    pendiente = () => avisar('abre-' + location.pathname,
       esInicio ? 'Han abierto tu portfolio' : 'Están viendo: ' + pagina,
-      ['taniadeazevedo.es' + location.pathname, envio(), ...(primera ? [procedencia(), ...ficha()] : [])]); // la ficha solo la primera vez
+      ['taniadeazevedo.es' + location.pathname, ...(primera ? [sitio()] : []), envio(), ...(primera ? [procedencia(), ...ficha()] : [])]); // ciudad y ficha solo la primera vez
+    buscarCiudad().then(soltar, soltar);                                   // con la ciudad (o sin ella) se manda
   };
+  addEventListener('pagehide', soltar);                                    // si se va antes de saber la ciudad, se manda igual
 
   // 2) CADA SEGUNDO: contar tiempo, confirmar la visita y mirar a qué sección ha llegado
   const secciones = { proyectos: ['Están mirando tus proyectos', 'Bajaron hasta Proyectos destacados'],
@@ -140,6 +157,7 @@
 
   // 4) AL IRSE (o cambiar de pestaña): un único resumen de la visita
   document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') soltar();                   // no se queda ningún aviso sin mandar
     if (document.visibilityState !== 'hidden' || !confirmada || cambiandoDePagina) return; // solo si de verdad se va
     const s = Number(leer('segundos') || aLaVista);                        // segundos en total
     if (s < 10) return;                                                    // visitas muy cortas: sin resumen
@@ -148,6 +166,6 @@
     medir();
     avisar('resumen', 'Resumen de la visita',
       [tiempo + ' en total · ' + n + (n === 1 ? ' página' : ' páginas'),
-       (esInicio ? 'En la portada' : 'En ' + pagina) + ' bajaron hasta el ' + fondo + ' %', envio()], 'stopwatch');
+       (esInicio ? 'En la portada' : 'En ' + pagina) + ' bajaron hasta el ' + fondo + ' %', sitio(), envio()], 'stopwatch');
   });
 })();
