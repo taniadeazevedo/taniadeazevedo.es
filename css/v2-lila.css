@@ -111,9 +111,9 @@ html[data-t="lila"] .v2-wa:hover { background: var(--v2-action); color: #fff; }
   html[data-t="lila"] .v2-lede { font-size: clamp(17px, 4.6vw, 22px); max-width: 24em; }
 }
 
-/* stack en móvil: dos filas fijas, 6 iconos arriba y 5 abajo */
+/* stack en móvil: dos filas fijas, 7 iconos arriba y 4 abajo */
 @media (max-width: 600px) {
-  html[data-t="lila"] .v2-dock { display: grid; grid-template-columns: repeat(6, 32px); gap: 8px; }
+  html[data-t="lila"] .v2-dock { display: grid; grid-template-columns: repeat(7, 32px); gap: 8px; }
   html[data-t="lila"] .v2-dock li { margin-left: 0; }
 }
 
