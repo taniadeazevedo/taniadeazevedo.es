@@ -111,11 +111,10 @@ html[data-t="lila"] .v2-wa:hover { background: var(--v2-action); color: #fff; }
   html[data-t="lila"] .v2-lede { font-size: clamp(17px, 4.6vw, 22px); max-width: 24em; }
 }
 
-/* "+ y más": en escritorio va a la derecha del stack; en móvil entra en la propia fila, justo después del último icono */
-.v2-dock li.v2-more-li { display: none; }
-@media (max-width: 900px) {
-  .v2-works-more { display: none; }
-  .v2-dock li.v2-more-li { display: flex; align-items: center; width: auto; height: 32px; margin-left: 0; font: 400 13px/1 var(--v2-display); white-space: nowrap; }
+/* stack en móvil: dos filas fijas, 6 iconos arriba y 5 abajo */
+@media (max-width: 600px) {
+  html[data-t="lila"] .v2-dock { display: grid; grid-template-columns: repeat(6, 32px); gap: 8px; }
+  html[data-t="lila"] .v2-dock li { margin-left: 0; }
 }
 
 /* flechas de las fotos de proyectos destacados: círculo claro con la flecha en carbón (antes se perdían sobre la foto) */
