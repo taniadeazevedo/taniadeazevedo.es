@@ -410,7 +410,14 @@ addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); }); // o co
 <!-- ---------- Avisos de visita al móvil (ntfy) ---------- -->
 <script>
 (() => {
-  const CANAL = 'https://ntfy.sh/tania-msf-7e877bccba02';                 // canal privado de avisos (app ntfy)
+  // Mismo sistema que el portfolio (js/avisos.js), con su propio canal.
+  const CANAL = 'https://ntfy.sh/tania-msf-7e877bccba02';                 // canal de avisos (app ntfy); su nombre se ve en el código
+  const ESPERA = 4;                                                       // segundos con la página a la vista antes de dar la visita por buena
+  const ALTO_IMPOSIBLE = 3500;                                            // ninguna pantalla real es tan alta: es un robot
+  const MAXIMO = 10;                                                      // tope de avisos por visita (el resumen final no cuenta)
+
+  const local = /localhost|127\.0\.0\.1/.test(location.hostname);         // ¿estás probando en tu ordenador?
+  const forzar = local && location.search.includes('avisos=forzar');      // solo en local: ?avisos=forzar permite probar los avisos
   try {                                                                   // si el navegador bloquea el almacenamiento, no pasa nada
     if (new URLSearchParams(location.search).has('soyyo')) {              // si entras con ?soyyo…
       localStorage.setItem('msf-soyyo', '1');                             // …este dispositivo queda marcado como tuyo
@@ -418,28 +425,131 @@ addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); }); // o co
     }
     if (localStorage.getItem('msf-soyyo')) return;                        // eres tú: no se avisa de nada
   } catch (e) {}
-  if (location.protocol === 'file:' || /localhost|127\.0\.0\.1/.test(location.hostname)) return; // pruebas en local: sin avisos
+  if ((local && !forzar) || location.protocol === 'file:') return;        // pruebas en local: sin avisos
+  if (navigator.webdriver || /bot|crawl|spider|headless|lighthouse|preview|facebookexternalhit|slurp/i.test(navigator.userAgent)) return; // robots que se presentan como tales
+  if (!screen.width || innerHeight > ALTO_IMPOSIBLE) return;              // robots sin pantalla o con una pantalla imposible
 
-  const disp = /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'móvil' : 'ordenador'; // tipo de dispositivo
-  const avisar = (clave, titulo, texto) => {                              // manda un aviso, una sola vez por visita
-    try { if (sessionStorage.getItem('aviso-' + clave)) return; sessionStorage.setItem('aviso-' + clave, '1'); } catch (e) {}
-    const url = CANAL + '?title=' + encodeURIComponent(titulo) + '&tags=eyes'; // título y emoji 👀 del aviso
-    const cuerpo = texto + ' · ' + document.documentElement.lang.toUpperCase() + ' · ' + disp; // detalle: idioma y dispositivo
-    if (!(navigator.sendBeacon && navigator.sendBeacon(url, cuerpo)))      // sendBeacon llega aunque se cierre la página
+  // MEMORIA DE LA VISITA (dura hasta que se cierra la pestaña)
+  const leer = k => { try { return sessionStorage.getItem('msf-aviso-' + k); } catch (e) { return null; } }; // lee un dato
+  const apuntar = (k, v) => { try { sessionStorage.setItem('msf-aviso-' + k, v); } catch (e) {} };           // guarda un dato
+
+  // DE DÓNDE LLEGA: web de origen y etiqueta ?de=
+  const params = new URLSearchParams(location.search);                    // lo que va detrás del ? en la dirección
+  const etiqueta = (params.get('de') || '').replace(/[^\p{L}\p{N}._-]/gu, '').slice(0, 40); // etiqueta limpia y corta
+  if (etiqueta) {                                                         // si el enlace trae etiqueta…
+    apuntar('de', etiqueta);                                              // …se recuerda durante toda la visita
+    params.delete('de');                                                  // …y se quita de la dirección
+    const resto = params.toString();                                      // lo demás que hubiera se conserva
+    history.replaceState(null, '', location.pathname + (resto ? '?' + resto : '') + location.hash);
+  }
+  let origen = '';                                                        // web desde la que llega
+  try { origen = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) {}
+  if (origen && origen !== location.hostname.replace(/^www\./, '')) apuntar('origen', origen); // solo si viene de fuera
+  const envio = () => leer('de') ? 'Envío: ' + leer('de') : '';           // línea de la etiqueta
+  const procedencia = () => leer('origen') ? 'Viene de ' + leer('origen') : ''; // línea del origen
+  const idiomaVisto = () => 'Propuesta en ' + (document.documentElement.lang === 'en' ? 'inglés' : 'español'); // idioma que están viendo
+
+  // FICHA DEL VISITANTE: aparato, navegador, sistema, pantalla, idioma y zona horaria
+  const ua = navigator.userAgent;                                         // texto con el que se presenta el navegador
+  const buscar = lista => (lista.find(([patron]) => patron.test(ua)) || [, ''])[1]; // primer nombre cuyo patrón coincide
+  const aparato = /iPad|Tablet/i.test(ua) ? 'tableta' : /Mobi|Android|iPhone/i.test(ua) ? 'móvil' : 'ordenador'; // tipo de aparato
+  const navegador = buscar([[/LinkedInApp/, 'app de LinkedIn'], [/Instagram/, 'app de Instagram'], [/Edg/, 'Edge'], [/OPR\//, 'Opera'], [/SamsungBrowser/, 'Samsung'], [/Firefox|FxiOS/, 'Firefox'], [/Chrome|CriOS/, 'Chrome'], [/Safari/, 'Safari']]);
+  const sistema = buscar([[/iPhone/, 'iPhone'], [/iPad/, 'iPad'], [/Android/, 'Android'], [/Windows/, 'Windows'], [/Mac OS X/, 'Mac'], [/Linux/, 'Linux']]);
+  let zona = '';                                                          // zona horaria (orienta sobre el país)
+  try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  const ficha = () => [[aparato, navegador, sistema, screen.width + '×' + screen.height].filter(Boolean).join(' · '),
+                       [navigator.language, zona].filter(Boolean).join(' · ')]; // dos líneas: aparato / idioma y zona
+
+  // CIUDAD APROXIMADA (se consulta una sola vez por visita y solo cuando ya es una persona)
+  const sitio = () => leer('ciudad') ? 'Cerca de ' + leer('ciudad') : ''; // línea de la ciudad (vacía si no se sabe)
+  const buscarCiudad = () => {
+    if (leer('ciudad') !== null) return Promise.resolve();                // ya se consultó en esta visita
+    const corte = new AbortController();                                  // permite cancelar la consulta
+    const reloj = setTimeout(() => corte.abort(), 2500);                  // si tarda más de 2,5 s, se abandona
+    return fetch('https://get.geojs.io/v1/ip/geo.json', { signal: corte.signal, credentials: 'omit', referrerPolicy: 'no-referrer' }) // sin cookies ni dirección de origen
+      .then(r => r.ok ? r.json() : null)                                  // respuesta en formato de datos
+      .then(d => { if (d) apuntar('ciudad', [d.city || d.region, d.country_code].filter(Boolean).join(', ')); }) // solo ciudad y país: la IP se descarta
+      .catch(() => {})                                                    // si falla, el aviso sale sin ciudad
+      .finally(() => clearTimeout(reloj));                                // se apaga el reloj
+  };
+
+  // ENVÍO DE UN AVISO (una sola vez por visita y por clave)
+  const hechos = new Set();                                               // avisos ya mandados desde esta página
+  const avisar = (clave, titulo, lineas, emoji) => {
+    const total = Number(leer('total') || 0);                             // avisos que lleva la visita
+    if (hechos.has(clave) || leer(clave) || (total >= MAXIMO && clave !== 'resumen')) return; // repetido o tope alcanzado
+    hechos.add(clave); apuntar(clave, '1'); apuntar('total', total + 1);  // se anota
+    const url = CANAL + '?title=' + encodeURIComponent(titulo) + '&tags=' + (emoji || 'eyes'); // título y emoji del aviso
+    const cuerpo = lineas.filter(Boolean).join('\n');                     // el texto, una cosa por línea
+    if (!(navigator.sendBeacon && navigator.sendBeacon(url, cuerpo)))     // sendBeacon llega aunque se cierre la página
       fetch(url, { method: 'POST', body: cuerpo, keepalive: true }).catch(() => {}); // plan B
   };
 
-  avisar('abre', 'Han abierto tu propuesta MSF', 'Visita a taniadeazevedo.es/msf'); // 1) al abrir la página
+  // 1) ¿ES UNA PERSONA? Se espera a un gesto real
+  let humano = false;                                                     // ¿ha habido ratón, dedo, rueda o teclado?
+  ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(tipo =>
+    addEventListener(tipo, e => { if (e.isTrusted) humano = true; }, { passive: true, capture: true })); // gesto de verdad, no inventado por código
 
-  const memoria = document.getElementById('visorRevista');               // 2) al llegar a la memoria
-  if (memoria && 'IntersectionObserver' in window) {
-    new IntersectionObserver((entradas, obs) => {
-      if (entradas[0].isIntersecting) { avisar('memoria', 'Han llegado a la memoria', 'Bajaron hasta la sección Editorial'); obs.disconnect(); }
-    }, { threshold: 0.5 }).observe(memoria);                              // cuenta cuando se ve al menos la mitad del visor
-  }
+  let confirmada = false;                                                 // ¿visita ya dada por buena?
+  let pendiente = null;                                                   // aviso de apertura que espera a saber la ciudad
+  const soltar = () => { if (pendiente) { const mandar = pendiente; pendiente = null; mandar(); } }; // lo manda (una vez)
+  const confirmar = () => {                                               // da la visita por buena y avisa
+    if (confirmada) return;
+    confirmada = true;
+    pendiente = () => avisar('abre', 'Han abierto tu propuesta MSF',
+      ['taniadeazevedo.es/msf', sitio(), idiomaVisto(), envio(), procedencia(), ...ficha()]);
+    buscarCiudad().then(soltar, soltar);                                  // con la ciudad (o sin ella) se manda
+  };
+  addEventListener('pagehide', soltar);                                   // si se va antes de saber la ciudad, se manda igual
 
-  document.querySelectorAll('a[href$=".pdf"]').forEach(a =>               // 3) al descargar el PDF
-    a.addEventListener('click', () => avisar('pdf', 'Han descargado el PDF', 'PDF de la Memoria 2025')));
+  // 2) CADA SEGUNDO: contar tiempo, confirmar la visita y mirar si ha llegado a la memoria
+  let segundos = 0;                                                       // segundos con la página a la vista
+  let seguidos = 0;                                                       // segundos seguidos con la memoria delante
+  let fondo = 0;                                                          // hasta dónde ha bajado (0 a 100)
+  const medir = () => {                                                   // actualiza lo más abajo que se ha llegado
+    const alto = document.documentElement.scrollHeight;                   // altura total de la página
+    if (alto) fondo = Math.max(fondo, Math.min(100, Math.round((scrollY + innerHeight) / alto * 100)));
+  };
+  addEventListener('scroll', medir, { passive: true });                   // al hacer scroll se vuelve a medir
+  setInterval(() => {
+    if (document.visibilityState !== 'visible') return;                   // si la pestaña no se ve, no cuenta
+    segundos++;
+    medir();
+    if (humano && segundos >= ESPERA && innerHeight <= ALTO_IMPOSIBLE) confirmar(); // persona + tiempo = visita buena
+    if (!confirmada) return;
+    const memoria = document.getElementById('visorRevista');              // el visor de la memoria
+    if (!memoria) return;
+    const r = memoria.getBoundingClientRect();                            // dónde está respecto a la pantalla
+    const visible = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); // cuántos píxeles se ven
+    seguidos = scrollY > 100 && visible > Math.min(r.height, innerHeight) * 0.4 ? seguidos + 1 : 0; // suma o vuelve a empezar
+    if (seguidos >= 2) avisar('memoria', 'Han llegado a la memoria', ['Bajaron hasta la sección Editorial', idiomaVisto(), envio()]);
+  }, 1000);
+
+  // 3) AL PULSAR ALGO IMPORTANTE: el PDF, tu email o tu teléfono
+  document.addEventListener('click', e => {
+    if (!e.isTrusted) return;                                             // clics inventados por código: no cuentan
+    const a = e.target.closest && e.target.closest('a[href]');            // el enlace pulsado
+    if (!a) return;
+    const h = a.getAttribute('href') || '';                               // y su destino
+    const importante = /\.pdf(\?|$)/i.test(h) ? ['pdf', 'Han descargado el PDF', 'PDF de la Memoria 2025', 'page_facing_up']
+      : /^mailto:/i.test(h) ? ['mail', 'Han pulsado tu email', 'Propuesta MSF', 'e-mail']
+      : /^tel:/i.test(h) ? ['tel', 'Han pulsado tu teléfono', 'Propuesta MSF', 'telephone_receiver']
+      : null;                                                             // cualquier otro enlace
+    if (!importante) return;
+    confirmar();                                                          // quien pulsa esto es una persona: no hace falta esperar
+    avisar(importante[0], importante[1], [importante[2] + ' · ' + aparato, idiomaVisto(), envio(), procedencia()], importante[3]);
+  }, true);
+
+  // 4) AL IRSE (o cambiar de pestaña): un único resumen de la visita
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'hidden') return;                    // solo cuando deja de verse
+    soltar();                                                             // no se queda ningún aviso sin mandar
+    if (!confirmada || segundos < 10) return;                             // visitas muy cortas: sin resumen
+    const tiempo = segundos >= 60 ? Math.floor(segundos / 60) + ' min ' + (segundos % 60) + ' s' : segundos + ' s'; // en minutos y segundos
+    medir();
+    avisar('resumen', 'Resumen de la visita a MSF',
+      [tiempo + ' en la propuesta', 'Bajaron hasta el ' + fondo + ' %', sitio(), idiomaVisto(), envio()], 'stopwatch');
+  });
 })();
 </script>
 
