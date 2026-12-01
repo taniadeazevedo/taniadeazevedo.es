@@ -47,7 +47,7 @@
   .menu nav a span { font-size: 12px; vertical-align: middle; margin-left: 12px; color: var(--ocre); }
 
   /* ---------- Portada (reacciona a la temperatura real) ---------- */
-  .hero { min-height: 100svh; padding-top: 110px; background: var(--bg); color: var(--ink); position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; transition: background .6s, color .6s; }
+  .hero { min-height: 100svh; padding-top: 110px; background: var(--bg); color: var(--ink); position: relative; overflow: hidden; overflow: clip; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; transition: background .6s, color .6s; }
   .hero::before { content: ""; position: absolute; inset: -20%; background: repeating-linear-gradient(-24deg, transparent 0 calc(38px - var(--shade, 16px)), #1C0F0B 0 38px); opacity: .1; pointer-events: none; } /* sombra de persiana: más calor, rayas más gruesas */
   .hero > * { position: relative; }
   .hero-top { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
@@ -67,7 +67,7 @@
 
   /* ---------- Tres puertas: revista, mesa, despensa ---------- */
   .doors { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0; }
-  .door { padding: clamp(28px, 4vw, 48px) var(--pad); min-height: 520px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; text-decoration: none; position: relative; overflow: hidden; }
+  .door { padding: clamp(28px, 4vw, 48px) var(--pad); min-height: 520px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; text-decoration: none; position: relative; overflow: hidden; overflow: clip; }
   .door .sub svg { width: 70%; max-width: 260px; height: auto; display: block; }
   .door h3 { font-size: clamp(30px, 3.4vw, 46px); }
   .door p { font-size: 17px; max-width: 32ch; }

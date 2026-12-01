@@ -257,9 +257,8 @@
     .sud-fuera:hover { background: #fff; } .sud-fuera svg { width: 14px; height: 14px; }
     .sud-fuera:focus-visible, .sud-visor button:focus-visible { outline: 2px solid #E0A93E; outline-offset: -4px; }  /* foco con teclado */
     .sud-visor { position: relative; aspect-ratio: 16 / 10; background: #F3EEE4; }
-    .sud-visor iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
-    .sud-nav.activa iframe { pointer-events: auto; }
-    .sud-visor button { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; padding: 16px; border: 0; background: rgb(28 15 11 / 40%); cursor: pointer; transition: background .3s; }  /* toda la ventana se puede pulsar */
+    .sud-visor iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .sud-visor button { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; width: 100%; padding: 16px; border: 0; background: rgb(28 15 11 / 40%); cursor: pointer; transition: background .3s; }  /* toda la ventana se puede pulsar */
     .sud-visor button span { display: inline-flex; align-items: center; gap: 12px; padding: 16px 24px; border-radius: 99px; background: #F3EEE4; color: #1C0F0B; font: 500 15px/1.2 Inter, sans-serif; box-shadow: 0 14px 34px rgb(0 0 0 / 38%); transition: transform .35s cubic-bezier(.16, 1, .3, 1), background .3s; }  /* el aviso, en el centro */
     .sud-visor button b { font-weight: 500; } .sud-visor button .sud-dedo { display: none; }
     .sud-visor button svg { flex: none; width: 14px; height: 21px; }
@@ -503,7 +502,7 @@
             <a class="sud-fuera" href="landing/" target="_blank" rel="noopener">Abrir en otra pestaña <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a>
           </div>
           <div class="sud-visor">
-            <iframe src="landing/" title="Web de SUD CLUB" loading="lazy"></iframe>
+            <iframe src="landing/?v=2" title="Web de SUD CLUB" loading="lazy"></iframe>
             <button type="button"><span><svg viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="21" rx="6.5"/><path class="sud-rueda" d="M8 6v4"/></svg><b class="sud-raton">Pulsa para navegar por la web</b><b class="sud-dedo">Toca para navegar por la web</b></span></button>
           </div>
         </div></div>
