@@ -248,6 +248,28 @@
     .sud-tag span { font: 400 clamp(14px, 1.1vw, 16px)/1.4 var(--v2-display, Inter, sans-serif); color: var(--v2-ink-3, #6f6a80); }
     .sud-tag + * { margin-top: clamp(16px, 2vw, 24px) !important; }                                 /* el bloque, pegado a su rótulo */
     /* ---------- Fotos de las piezas en el mundo real ---------- */
+    /* La web, dentro de un navegador que se puede recorrer aquí o abrir aparte */
+    .sud-nav { overflow: hidden; border-radius: clamp(18px, 2vw, 28px); background: #1C0F0B; }
+    .sud-barra { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 18px; }  /* la barra del navegador */
+    .sud-puntos { display: inline-flex; gap: 6px; } .sud-puntos i { width: 9px; height: 9px; border-radius: 50%; background: #F3EEE452; }
+    .sud-barra .v2-pill-int { position: static; }                          /* la píldora, dentro de la barra */
+    .sud-fuera { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; padding: 11px 18px; border-radius: 99px; background: #F3EEE4; color: #1C0F0B; font: 500 14px/1 Inter, sans-serif; text-decoration: none; white-space: nowrap; transition: background .25s; }  /* abrir aparte */
+    .sud-fuera:hover { background: #fff; } .sud-fuera svg { width: 14px; height: 14px; }
+    .sud-fuera:focus-visible, .sud-visor button:focus-visible { outline: 2px solid #E0A93E; outline-offset: -4px; }  /* foco con teclado */
+    .sud-visor { position: relative; aspect-ratio: 16 / 10; background: #F3EEE4; }
+    .sud-visor iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+    .sud-nav.activa iframe { pointer-events: auto; }
+    .sud-visor button { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; padding: 16px; border: 0; background: rgb(28 15 11 / 40%); cursor: pointer; transition: background .3s; }  /* toda la ventana se puede pulsar */
+    .sud-visor button span { display: inline-flex; align-items: center; gap: 12px; padding: 16px 24px; border-radius: 99px; background: #F3EEE4; color: #1C0F0B; font: 500 15px/1.2 Inter, sans-serif; box-shadow: 0 14px 34px rgb(0 0 0 / 38%); transition: transform .35s cubic-bezier(.16, 1, .3, 1), background .3s; }  /* el aviso, en el centro */
+    .sud-visor button b { font-weight: 500; } .sud-visor button .sud-dedo { display: none; }
+    .sud-visor button svg { flex: none; width: 14px; height: 21px; }
+    .sud-rueda { animation: sud-rueda 1.6s ease-in-out infinite; }       /* la rueda del ratón se mueve: hay scroll */
+    @keyframes sud-rueda { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(6px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
+    .sud-nav.activa .sud-visor button { display: none; }                  /* al explorar la web, el aviso desaparece */
+    @media (hover: hover) { .sud-visor button:hover { background: rgb(28 15 11 / 22%); } .sud-visor button:hover span { transform: scale(1.04); background: #fff; } }
+    @media (hover: none) { .sud-visor button .sud-raton { display: none; } .sud-visor button .sud-dedo { display: inline; } }  /* en móvil se toca */
+    @media (max-width: 760px) { .sud-visor { aspect-ratio: 3 / 4; } .sud-puntos { display: none; } .sud-barra { padding-left: 10px; } .sud-fuera { padding: 10px 14px; font-size: 13px; } }
+    @media (prefers-reduced-motion: reduce) { .sud-rueda { animation: none; } }
     .sud-foto { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: clamp(12px, 1.4vw, 18px); }
     .sud-carteles { display: grid; grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr); gap: clamp(10px, 1.4vw, 16px); align-items: start; } /* foto 3:2 y reel 2:3: así miden lo mismo de alto (≈ 69 % / 31 %) */
     .sud-carteles .sud-foto { aspect-ratio: 3 / 2; height: auto; }
@@ -472,6 +494,19 @@
         </div>
         <!-- Carrusel -->
         <div class="v2-cs-five sud-gap" id="carrusel" role="img" aria-label="Carrusel de cinco diapositivas: a qué hora sale la gente en cada ciudad"></div>
+        <!-- La web: se recorre aquí dentro o se abre en otra pestaña -->
+        <div class="sud-row sud-gap sud-tag"><b>Web</b></div>
+        <div class="sud-row"><div class="sud-nav" id="sudWeb">
+          <div class="sud-barra">
+            <span class="sud-puntos" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="v2-pill-int"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.2 5l6.3 2.9-2.8 1-1 2.9z"/><circle cx="3.4" cy="3.4" r=".75"/><circle cx="2.4" cy="6.6" r=".6"/><circle cx="6.4" cy="2.2" r=".6"/></svg>Interactivo</span>
+            <a class="sud-fuera" href="landing/" target="_blank" rel="noopener">Abrir en otra pestaña <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a>
+          </div>
+          <div class="sud-visor">
+            <iframe src="landing/" title="Web de SUD CLUB" loading="lazy"></iframe>
+            <button type="button"><span><svg viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="21" rx="6.5"/><path class="sud-rueda" d="M8 6v4"/></svg><b class="sud-raton">Pulsa para navegar por la web</b><b class="sud-dedo">Toca para navegar por la web</b></span></button>
+          </div>
+        </div></div>
         <!-- El evento -->
         <div class="sud-row sud-gap sud-tag"><b>Evento · SUD Mesa</b></div>
         <div class="sud-row"><div id="noche" role="img" aria-label="La noche del evento, de las 21:00 a la 01:00: cada hora, un estado térmico"></div></div>
@@ -526,6 +561,10 @@
   <!-- Portada interactiva: el logo dibujado (copia exacta del original) que cambia con la temperatura -->
   <script src="landing/sud-logo.js?v=20261116"></script>
   <script src="caso.js?v=20261116f" defer></script>
+  <script>
+    // La web se recorre solo después de pulsar, para no atrapar el scroll de la página
+    (() => { const web = document.getElementById("sudWeb"); web.querySelector("button").addEventListener("click", () => web.classList.add("activa")); })();
+  </script>
   <script>
     (function () {
       const stage = document.getElementById("sudStage");               // el escenario
