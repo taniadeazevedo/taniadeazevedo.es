@@ -1,0 +1,74 @@
+/* Logos 2026 · tarjetas, selector de versión y ficha de identidad */
+.lf { max-width: 1228px; margin: 0 auto; padding: clamp(104px, 11vw, 150px) clamp(18px, 3vw, 24px) clamp(72px, 9vw, 130px); box-sizing: border-box; }  /* mismo ancho que los casos */
+.lf-titulo { margin: 0 0 clamp(18px, 2.4vw, 30px); font: 600 clamp(28px, 3.3vw, 48px)/1.05 var(--v2-display, Inter, sans-serif); letter-spacing: -.025em; color: #1d1530; }  /* título, como el de los casos */
+.lf-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; }  /* selector a la izquierda, píldora a la derecha */
+.lf-modos { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #fff; }  /* el selector de versión */
+.lf-modos button { padding: 10px 18px; border: 0; border-radius: 999px; background: transparent; color: #1d1530; font: 500 14px/1 var(--v2-display, Inter, sans-serif); cursor: pointer; transition: background .25s, color .25s; }  /* cada opción */
+.lf-modos button[aria-pressed="true"] { background: #1d1530; color: #fff; }  /* la elegida */
+.lf-modos button:focus-visible, .lf-card:focus-visible, .lf-mas:focus-visible, .lf-cerrar:focus-visible { outline: 2px solid var(--v2-action, #7c3aed); outline-offset: 3px; }  /* foco con teclado */
+
+/* ---------- Tarjetas ---------- */
+.lf-grid { --hueco: clamp(8px, 1.1vw, 14px); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--hueco); margin: 0; padding: 0; list-style: none; }  /* filas centradas */
+.lf-grid > li { position: relative; width: calc((100% - var(--hueco)) / 2); }  /* dos por fila: cuatro marcas, todas iguales */
+.lf-card { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; border-radius: clamp(14px, 1.6vw, 22px); overflow: hidden; background: #1d1530; cursor: pointer; isolation: isolate; -webkit-tap-highlight-color: transparent; transition: transform .45s cubic-bezier(.16, 1, .3, 1), background-color .35s; }  /* debajo de los colores, el fondo oscuro del negativo */
+.lf-card[data-ver="negativo"] .lf-tinta { filter: brightness(0) invert(1); }  /* y el logo en blanco */
+.lf-neg { position: absolute; inset: 0; opacity: 0; }                     /* negativo dibujado aparte (la mascota) */
+.lf-card--negpropio[data-ver="negativo"] .lf-tinta { opacity: 0; }
+.lf-card--negpropio[data-ver="negativo"] .lf-neg { opacity: 1; }
+.lf-card > img { display: block; width: 100%; height: 100%; object-fit: contain; }  /* el logo entero */
+.lf-color { position: absolute; inset: 0; background: var(--fondo); clip-path: circle(0% at 50% 50%); transition: clip-path .7s cubic-bezier(.76, 0, .24, 1); }  /* la cara en color: en negativo se recoge */
+.lf-card[data-ver="positivo"] .lf-color { clip-path: circle(150% at 50% 50%); }  /* en positivo, la marca con sus colores */
+.lf-color > * { display: block; width: 100%; height: 100%; object-fit: cover; }  /* imagen, vídeo o animación llenan la tarjeta */
+.lf-color > canvas { object-fit: contain; }
+@media (hover: hover) { .lf-card:hover { transform: translateY(-4px); } }  /* la tarjeta se levanta: se puede abrir */
+.lf-mas { position: absolute; right: 12px; bottom: 12px; z-index: 5; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #fff; color: #1d1530; box-shadow: 0 6px 18px rgb(29 21 48 / 22%); cursor: pointer; transition: transform .3s, background .25s, color .25s; }  /* botón «ver más» */
+.lf-mas svg { width: 16px; height: 16px; }
+.lf-mas:hover { background: var(--v2-action, #7c3aed); color: #fff; transform: rotate(90deg); }
+
+/* ---------- Ficha de identidad ---------- */
+.lf-detalle { width: min(calc(100vw - 24px), clamp(640px, calc((100vh - 270px) * 2.42 + 56px), 1100px)); max-height: calc(100vh - 40px); padding: 0; border: 0; border-radius: clamp(18px, 2.4vw, 30px); background: #f6f2fd; color: #1d1530; overflow: auto; }
+.lf-detalle::backdrop { background: rgb(29 21 48 / 62%); backdrop-filter: blur(6px); }
+.lf-cab { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: clamp(12px, 1.6vw, 20px) clamp(14px, 2.4vw, 28px); background: #f6f2fd; }
+.lf-cab h2 { margin: 0; font: 600 clamp(22px, 2.4vw, 32px)/1.1 var(--v2-display, Inter, sans-serif); letter-spacing: -.02em; color: #1d1530; }
+.lf-cerrar { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #1d1530; color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+.lf-ficha { padding: 0 clamp(14px, 2.4vw, 28px) clamp(16px, 2.4vw, 28px); }
+.lf-intro { margin: 0 0 16px; font: 400 clamp(15px, 1.35vw, 18px)/1.55 var(--v2-display, Inter, sans-serif); color: rgb(29 21 48 / 78%); }  /* el texto corto de cada marca */
+.lf-intro span, .lf-porque p span { display: inline-block; }                                 /* una frase no se parte si cabe entera en la línea siguiente */
+.lf-intro, .lf-intro span, .lf-porque h3, .lf-porque p, .lf-porque p span { text-wrap: balance; }  /* líneas parejas, sin palabras sueltas */
+.lf-colores { display: flex; height: clamp(30px, 3.4vw, 46px); margin: 0 0 18px; padding: 0; list-style: none; border-radius: 999px; overflow: hidden; box-shadow: 0 0 0 1px rgb(29 21 48 / 14%); }  /* la gama cromática, en una sola barra */
+.lf-colores li { flex: 1; }
+.lf-filas { display: flex; flex-direction: column; gap: 10px; }            /* la cuadrícula encajada: filas */
+.lf-fila { display: flex; gap: 10px; align-items: stretch; }
+.lf-pieza { position: relative; flex: var(--r) 1 0%; aspect-ratio: var(--r); min-width: 0; margin: 0; border-radius: clamp(10px, 1.2vw, 16px); overflow: hidden; background: var(--fondo, #e9e4f2); }  /* cada pieza ocupa según su proporción: la fila cuadra sola */
+.lf-pieza > img, .lf-pieza > video, .lf-pieza > svg, .lf-pieza > canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lf-pieza > canvas { object-fit: contain; }
+.lf-pila { display: flex; flex-direction: column; gap: 10px; background: none; }  /* dos piezas una sobre otra */
+.lf-pila > .lf-pieza { flex: calc(100 / var(--r)) 1 0%; aspect-ratio: auto; min-height: 0; }  /* cada una, tan alta como pida su proporción */
+.lf-porque { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 3vw, 40px); margin: 0; padding: clamp(22px, 3.4vw, 42px) clamp(20px, 3.4vw, 42px); border-radius: clamp(10px, 1.2vw, 16px); background: var(--fondo); color: var(--tinta); }  /* el porqué del logo: tres ideas */
+.lf-porque h3 { margin: 0 0 8px; font: 600 clamp(17px, 1.7vw, 22px)/1.2 var(--v2-display, Inter, sans-serif); letter-spacing: -.01em; color: var(--titulo); }
+.lf-porque p { margin: 0; font: 400 clamp(14px, 1.25vw, 16px)/1.55 var(--v2-display, Inter, sans-serif); color: var(--tinta); }
+.lf-porque--lado { flex: var(--r) 1 0%; min-width: 0; grid-template-columns: 1fr; align-content: space-evenly; gap: 12px; padding: 16px 20px; }  /* columna junto a la foto */
+.lf-porque--lado h3 { margin: 0 0 4px; font-size: clamp(15px, 1.4vw, 18px); }
+.lf-porque--lado p { font-size: clamp(13px, 1.15vw, 15px); line-height: 1.45; }
+.lf-velo { position: absolute; inset: 0; background: var(--velo); }         /* capa de color sobre la foto */
+.lf-pieza > video + .lf-velo { background: rgb(10 9 8 / 58%); }          /* negro transparente sobre el vídeo */
+.lf-pieza > img + .lf-velo { background: rgb(10 9 8 / 40%); }            /* sobre la foto del patio, ya de por sí oscura */
+.lf-pieza > .lf-sobre { position: absolute; inset: 0; width: 100%; height: 100%; }  /* el logo encima de la foto */
+
+.lf-caso { display: inline-flex; margin-top: 16px; padding: 13px 22px; border-radius: 99px; background: var(--v2-action, #7c3aed); color: #fff; font: 500 15px/1 var(--v2-display, Inter, sans-serif); text-decoration: none; }
+
+@media (max-width: 620px) {
+  .lf-fila { flex-wrap: wrap; }                                           /* en móvil, cada pieza a lo ancho */
+  .lf-pieza { flex: 1 1 100%; }
+  .lf-pila { aspect-ratio: auto; }
+  .lf-porque { grid-template-columns: 1fr; gap: 18px; }                   /* en móvil, una idea debajo de otra */
+  .lf-pila > .lf-pieza { flex: none; aspect-ratio: var(--r); }
+  .lf-mas { right: 6px; bottom: 6px; width: 28px; height: 28px; }
+  .lf-mas svg { width: 12px; height: 12px; }
+}
+@media (max-width: 860px) {                                               /* en pantallas estrechas, la columna de texto baja */
+  .lf-fila:has(> .lf-porque--lado) { flex-wrap: wrap; }
+  .lf-fila:has(> .lf-porque--lado) > * { flex: 1 1 100%; }
+}
+@media (max-width: 480px) { .lf-modos button { padding: 9px 13px; font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .lf-card, .lf-color { transition: none; } }  /* sin movimiento si se prefiere */
