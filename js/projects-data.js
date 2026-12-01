@@ -88,6 +88,15 @@ window.PROJECTS = [
     url: 'estrella-damm-n-a-andalucia-masters/'
   },
   {
+    title: 'Logos 2026',
+    cats: ['branding', 'grafico'],
+    label: 'Logotipos e identidad',
+    desc: 'Cuatro logotipos con carácter propio: un café, un bálsamo, un taller de cerámica y un festival.',
+    image: 'logofolio/portada.jpg',
+    alt: 'El caracol de Café Barraskilo y los logotipos de Tiento, Merengue y Baja Voz',
+    url: 'logofolio/'
+  },
+  {
     title: 'Open House Málaga',
     cats: ['branding', 'grafico', 'campanas'],
     label: 'Branding e identidad visual',

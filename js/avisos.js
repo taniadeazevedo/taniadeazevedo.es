@@ -138,7 +138,7 @@
   const PROYECTOS = { 'open-house-madrid': 'Open House Madrid', 'sud-club': 'SUD CLUB', 'liv-golf': 'LIV Golf Valderrama', // carpeta de cada proyecto → nombre
                       'planazo': 'PLANAZO', 'entzun': 'ENTZUN', 'calcula-lo-tuyo': 'Calcula lo tuyo',
                       'estrella-damm-n-a-andalucia-masters': 'Estrella Damm N.A. Andalucía Masters',
-                      'open-house-malaga': 'Open House Málaga', 'fit-bites': 'Fit Bites', 'la-nueva-linea': 'La Nueva Línea' };
+                      'open-house-malaga': 'Open House Málaga', 'logofolio': 'Logos 2026', 'fit-bites': 'Fit Bites', 'la-nueva-linea': 'La Nueva Línea' };
                       // al publicar un proyecto nuevo, añádelo aquí
   let cambiandoDePagina = false;                                           // ¿se va a otra página de tu web?
   document.addEventListener('click', e => {
