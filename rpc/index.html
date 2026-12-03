@@ -187,8 +187,8 @@
   .chip:hover{border-color:currentColor;transform:translateY(-2px)}
   .chip[data-fase="0"]:hover{color:var(--azul)}
   .chip[data-fase="1"]:hover{color:var(--violeta)}
-  .chip[data-fase="2"]:hover{color:var(--morado)}
-  .chip[data-fase="3"]:hover{color:var(--magenta)}
+  .chip[data-fase="2"]:hover{color:var(--magenta)}
+  .chip[data-fase="3"]:hover{color:var(--morado)}
 
   /* ---------- Método: un círculo, cuatro cuartos ---------- */
   .metodo{background:var(--fondo);padding:120px 0}
@@ -423,8 +423,10 @@
           <svg viewBox="0 0 460 460" fill="none">
             <g class="cuarto" data-fase="0"><path d="M236 20 A210 210 0 0 1 440 224" stroke="#2690C4" stroke-width="16"/></g>
             <g class="cuarto" data-fase="1"><path d="M440 236 A210 210 0 0 1 236 440" stroke="#51398E" stroke-width="16"/></g>
-            <g class="cuarto" data-fase="2"><path d="M224 440 A210 210 0 0 1 20 236" stroke="#601B7B" stroke-width="16"/></g>
-            <g class="cuarto" data-fase="3"><path d="M20 224 A210 210 0 0 1 224 20" stroke="#BD185F" stroke-width="16"/></g>
+            <!-- Transformar lleva el degradado completo del logo: la suma de las cuatro fases -->
+            <defs><linearGradient id="gradTransformar" x1="20" y1="224" x2="224" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#2690C4"/><stop offset=".6" stop-color="#601B7B"/><stop offset="1" stop-color="#BD185F"/></linearGradient></defs>
+            <g class="cuarto" data-fase="2"><path d="M224 440 A210 210 0 0 1 20 236" stroke="#BD185F" stroke-width="16"/></g>
+            <g class="cuarto" data-fase="3"><path d="M20 224 A210 210 0 0 1 224 20" stroke="url(#gradTransformar)" stroke-width="16"/></g>
           </svg>
           <div class="rueda-centro">
             <span class="num" id="ruedaNum">01</span>
@@ -572,8 +574,8 @@
   const fases = [
     { nombre: 'Explorar',    color: '#2690C4' },
     { nombre: 'Pensar',      color: '#51398E' },
-    { nombre: 'Actuar',      color: '#601B7B' },
-    { nombre: 'Transformar', color: '#BD185F' }
+    { nombre: 'Actuar',      color: '#BD185F' },
+    { nombre: 'Transformar', color: '#7E2380', fondo: 'linear-gradient(90deg,#2690C4,#601B7B 60%,#BD185F)' }   // el degradado completo
   ];
   const DURACION = 7000;               // ms que dura cada fase en el modo automático
   let actual = 0, inicio = 0, pausado = false;
@@ -587,7 +589,7 @@
     document.querySelectorAll('.fase-btn').forEach(b => {
       const si = +b.dataset.fase === i;
       b.classList.toggle('activo', si);
-      b.style.background = si ? fases[i].color : '';
+      b.style.background = si ? (fases[i].fondo || fases[i].color) : '';
     });
     const num = document.getElementById('ruedaNum');
     num.textContent = '0' + (i + 1);
