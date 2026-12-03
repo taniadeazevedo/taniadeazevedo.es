@@ -228,8 +228,7 @@
   .clientes-cab{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:56px}
   .clientes-cab p{color:var(--gris);max-width:380px}
   .cinta{overflow:hidden;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-  .cinta-pista{display:flex;width:max-content;animation:deslizar 55s linear infinite}
-  .cinta:hover .cinta-pista{animation-play-state:paused}
+  .cinta-pista{display:flex;width:max-content;animation:deslizar 60s linear infinite;will-change:transform}  /* desplazamiento suave, continuo e infinito */
   .cinta-pista img{height:120px;width:auto;margin:0 18px;mix-blend-mode:multiply;filter:grayscale(1);opacity:.45;transition:opacity .3s}
   .cinta-pista img:hover{opacity:1}
   @keyframes deslizar{to{transform:translateX(-50%)}}
@@ -608,8 +607,13 @@
 
   // Avance automático con barra de progreso (se para si la persona elige una fase)
   const barra = document.getElementById('progreso');
+  // Las fases solo avanzan mientras la sección está a la vista
+  let enVista = false;
   function bucle(t) {
-    if (!pausado) {
+    if (!pausado && !enVista) {
+      inicio = t;                                     // fuera de la vista, el reloj no corre
+      barra.style.width = '0%';
+    } else if (!pausado) {
       const p = Math.min((t - inicio) / DURACION, 1);
       barra.style.width = (p * 100) + '%';
       if (p >= 1) activar((actual + 1) % 4);
@@ -620,6 +624,12 @@
   }
   activar(0);
   requestAnimationFrame(bucle);
+  // Cada vez que se llega a «Qué hacemos», empieza por Explorar (salvo que se haya elegido una fase)
+  new IntersectionObserver(([e]) => {
+    const antes = enVista;
+    enVista = e.isIntersecting;
+    if (enVista && !antes && !pausado) activar(0);
+  }, { threshold: 0.35 }).observe(document.querySelector('.metodo-cuerpo'));
 
   // La esfera sigue suavemente al cursor
   const zona = document.getElementById('esferaZona'), esfera = document.getElementById('esfera');
@@ -1005,15 +1015,6 @@
     b.addEventListener('pointerleave', () => { b.style.transform = ''; });
   });
 
-  // ---------- La cinta de clientes acelera con el scroll ----------
-  (function () {
-    const pista = document.getElementById('cinta');
-    let ultimo = scrollY, extra = 0;
-    addEventListener('scroll', () => { extra = Math.min(6, extra + Math.abs(scrollY - ultimo) * 0.02); ultimo = scrollY; }, { passive: true });
-    pista.getAnimations().forEach(a => {
-      (function bucle() { a.playbackRate = 1 + extra; extra *= 0.94; requestAnimationFrame(bucle); })();
-    });
-  })();
 
   // ---------- Menú de móvil ----------
   const hamburguesa = document.getElementById('hamburguesa');
