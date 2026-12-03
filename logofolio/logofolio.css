@@ -51,7 +51,7 @@
 .lf-porque--lado h3 { margin: 0 0 4px; font-size: clamp(15px, 1.4vw, 18px); }
 .lf-porque--lado p { font-size: clamp(13px, 1.15vw, 15px); line-height: 1.45; }
 .lf-velo { position: absolute; inset: 0; background: var(--velo); }         /* capa de color sobre la foto */
-.lf-pieza > video + .lf-velo { background: rgb(10 9 8 / 58%); }          /* negro transparente sobre el vídeo */
+.lf-pieza > video + .lf-velo { background: rgb(24 13 8 / 62%); }          /* capa casi negra, con un punto cálido, sobre el vídeo */
 .lf-pieza > img + .lf-velo { background: rgb(10 9 8 / 40%); }            /* sobre la foto del patio, ya de por sí oscura */
 .lf-pieza > .lf-sobre { position: absolute; inset: 0; width: 100%; height: 100%; }  /* el logo encima de la foto */
 

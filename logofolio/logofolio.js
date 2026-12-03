@@ -60,10 +60,10 @@
 
   // ---------- Merengue: el logo va cambiando de color, como en un vídeo ----------
   function ciclo(d, pares, activa) {
-    const capa = (recorte) => `<g ${recorte}><rect width="940" height="1000"/><path d="${d}" transform="translate(70 413) scale(0.8696) translate(-5.5 -24)"/></g>`; // fondo + logo centrado
-    const svg = dibujo(`<svg xmlns="${NS}" viewBox="0 0 940 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Logo de Merengue en sus colores"><clipPath id="lf-ola"><circle cx="470" cy="500" r="0"/></clipPath>${capa("")}${capa('clip-path="url(#lf-ola)"')}</svg>`);
+    const capa = (recorte) => `<g ${recorte}><rect width="940" height="1000"/><rect class="lf-flores" width="940" height="1000" mask="url(#lf-merengues)" opacity=".3"/><path d="${d}" transform="translate(70 413) scale(0.8696) translate(-5.5 -24)"/></g>`; // fondo + logo centrado
+    const svg = dibujo(`<svg xmlns="${NS}" viewBox="0 0 940 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Logo de Merengue en sus colores"><mask id="lf-merengues" maskUnits="userSpaceOnUse" x="0" y="0" width="940" height="1000"><image href="identidad/merengue-ciclo.jpg" width="940" height="1000" preserveAspectRatio="xMidYMid slice"/></mask><clipPath id="lf-ola"><circle cx="470" cy="500" r="0"/></clipPath>${capa("")}${capa('clip-path="url(#lf-ola)"')}</svg>`);
     const [abajo, arriba] = svg.querySelectorAll("g"), ola = svg.querySelector("circle");
-    const tinte = (g, [fondo, logo]) => { g.querySelector("rect").setAttribute("fill", fondo); g.querySelector("path").setAttribute("fill", logo); };
+    const tinte = (g, [fondo, logo]) => { g.querySelector("rect").setAttribute("fill", fondo); g.querySelector("path").setAttribute("fill", logo); g.querySelector(".lf-flores").setAttribute("fill", logo); };
     const pintar = (i, avance) => {                                        // i: color que entra · avance: 0 a 1
       tinte(abajo, pares[(i + pares.length - 1) % pares.length]); tinte(arriba, pares[i]);
       const suave = avance < 0.5 ? 4 * avance ** 3 : 1 - (-2 * avance + 2) ** 3 / 2;  // arranca y frena despacio

@@ -92,7 +92,7 @@ window.PROJECTS = [
     cats: ['branding', 'grafico'],
     label: 'Logotipos e identidad',
     desc: 'Cuatro logotipos con carácter propio: un café, un bálsamo, un taller de cerámica y un festival.',
-    image: 'logofolio/portada.jpg?v=2',
+    image: 'logofolio/portada.jpg?v=3',
     alt: 'El caracol de Café Barraskilo y los logotipos de Tiento, Merengue y Baja Voz',
     url: 'logofolio/'
   },
