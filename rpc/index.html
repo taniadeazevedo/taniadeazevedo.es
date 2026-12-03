@@ -143,8 +143,7 @@
     background:radial-gradient(circle at 68% 26%,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 30%),
                radial-gradient(circle at 30% 80%,rgba(15,24,33,.25) 0,rgba(15,24,33,0) 50%)}
   @keyframes girar{to{transform:rotate(360deg)}}
-  /* Los cuatro cuartos del logo rodean la esfera */
-  .anillo{position:absolute;inset:0;animation:girar 60s linear infinite reverse}
+
 
   /* ---------- Capa tech ---------- */
   /* Globo de partículas: puntos de datos que envuelven la esfera */
@@ -153,10 +152,6 @@
   .globo.delante{z-index:2;cursor:grab;touch-action:pan-y}
   .globo.delante.arrastrando{cursor:grabbing}
   .globo.delante.sobre-nodo{cursor:pointer}
-  .hud{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:10px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);white-space:nowrap;pointer-events:none}
-  .hud i{width:7px;height:7px;border-radius:50%;background:var(--magenta);box-shadow:0 0 0 0 rgba(189,24,95,.5);animation:latido 1.8s infinite}
-  .hud b{color:var(--tinta);font-weight:700;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right}
-  @keyframes latido{70%{box-shadow:0 0 0 9px rgba(189,24,95,0)}100%{box-shadow:0 0 0 0 rgba(189,24,95,0)}}
 
   /* Barra de progreso de lectura con el degradado */
   .progreso-lectura{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--grad);transform-origin:left;transform:scaleX(0)}
@@ -388,17 +383,9 @@
       </div>
 
       <div class="esfera-zona" id="esferaZona">
-        <!-- Los cuatro cuartos de círculo, la pieza con la que está hecho el logo -->
-        <svg class="anillo" viewBox="0 0 400 400" fill="none" stroke-width="5" stroke-linecap="butt">
-          <path d="M200 8 A192 192 0 0 1 392 200" stroke="#2690C4"/>
-          <path d="M392 212 A192 192 0 0 1 212 392" stroke="#51398E" opacity=".55"/>
-          <path d="M188 392 A192 192 0 0 1 8 212" stroke="#601B7B" opacity=".35"/>
-          <path d="M8 188 A192 192 0 0 1 188 8" stroke="#BD185F" opacity=".7"/>
-        </svg>
         <canvas class="globo detras" id="globoDetras" aria-hidden="true"></canvas>
         <div class="esfera" id="esfera"></div>
         <canvas class="globo delante" id="globoDelante" aria-label="Globo interactivo: arrastra para girarlo y toca un nodo para ver cada fase"></canvas>
-        <div class="hud"><i></i>Arrastra el globo · <b id="hudPuntos">0</b> puntos de cliente</div>
       </div>
     </div>
 
@@ -870,9 +857,6 @@
       arrastre = null;
     });
 
-    // Contador del HUD
-    const hud = document.getElementById('hudPuntos');
-    let mostrado = 0;
 
     function rota(p, cy, sy, cx, sx) {
       const x1 = p.x * cy + p.z * sy, z1 = -p.x * sy + p.z * cy;
@@ -908,7 +892,7 @@
         const px = c + v.x * R * r, py = c + v.y * R * r;
         const [cr, cg, cb] = color((v.x + 1) / 2);
         const ctx = v.z >= 0 ? cD : cA;
-        ctx.fillStyle = `rgba(${cr},${cg},${cb},${v.z >= 0 ? 0.5 + prof * 0.5 : 0.15 + prof * 0.3})`;
+        ctx.fillStyle = `rgba(${cr},${cg},${cb},${v.z >= 0 ? 0.2 + prof * 0.3 : 0.06 + prof * 0.12})`;
         const tam = (1 + prof * 1.9 + p.d * 7) * dpr;
         ctx.fillRect(px - tam / 2, py - tam / 2, tam, tam);
       }
@@ -943,8 +927,6 @@
       }
       delante.classList.toggle('sobre-nodo', nodoSobre >= 0);
 
-      // El contador sube hasta N la primera vez
-      if (mostrado < N) { mostrado = Math.min(N, mostrado + 23); hud.textContent = mostrado.toLocaleString('es-ES'); }
       requestAnimationFrame(dibuja);
     }
     requestAnimationFrame(dibuja);
