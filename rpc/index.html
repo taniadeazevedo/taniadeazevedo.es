@@ -173,7 +173,7 @@
   /* Rueda del método: el cuarto se adelanta al pasar el ratón */
   .cuarto path{transition:stroke-width .4s}
   .cuarto:hover{transform:scale(1.035)}
-  .cuarto.activo path{filter:drop-shadow(0 10px 22px rgba(81,57,142,.35))}
+  .cuarto.activo path{filter:drop-shadow(0 4px 10px rgba(81,57,142,.18))}
 
   /* Logos de clientes: en color al pasar el ratón */
   .cinta-pista img{transition:opacity .3s,filter .3s}
@@ -419,10 +419,10 @@
         <!-- Rueda: cada fase es un cuarto de círculo, como las piezas del logo -->
         <div class="rueda">
           <svg viewBox="0 0 460 460" fill="none">
-            <g class="cuarto" data-fase="0"><path d="M236 20 A210 210 0 0 1 440 224" stroke="#2690C4" stroke-width="44"/></g>
-            <g class="cuarto" data-fase="1"><path d="M440 236 A210 210 0 0 1 236 440" stroke="#51398E" stroke-width="44"/></g>
-            <g class="cuarto" data-fase="2"><path d="M224 440 A210 210 0 0 1 20 236" stroke="#601B7B" stroke-width="44"/></g>
-            <g class="cuarto" data-fase="3"><path d="M20 224 A210 210 0 0 1 224 20" stroke="#BD185F" stroke-width="44"/></g>
+            <g class="cuarto" data-fase="0"><path d="M236 20 A210 210 0 0 1 440 224" stroke="#2690C4" stroke-width="16"/></g>
+            <g class="cuarto" data-fase="1"><path d="M440 236 A210 210 0 0 1 236 440" stroke="#51398E" stroke-width="16"/></g>
+            <g class="cuarto" data-fase="2"><path d="M224 440 A210 210 0 0 1 20 236" stroke="#601B7B" stroke-width="16"/></g>
+            <g class="cuarto" data-fase="3"><path d="M20 224 A210 210 0 0 1 224 20" stroke="#BD185F" stroke-width="16"/></g>
           </svg>
           <div class="rueda-centro">
             <span class="num" id="ruedaNum">01</span>
@@ -623,7 +623,8 @@
     const r = zona.getBoundingClientRect();
     const x = (e.clientX - (r.left + r.width / 2)) / window.innerWidth;
     const y = (e.clientY - (r.top + r.height / 2)) / window.innerHeight;
-    esfera.style.transform = `translate(${x * 24}px, ${y * 24}px)`;
+    const libre = 1 - Math.min(1, viajeP * 3);              // en la rueda la perla se queda quieta y centrada
+    esfera.style.transform = `translate(${x * 24 * libre}px, ${y * 24 * libre}px)`;
   });
 
   // Duplica la cinta de clientes para que el desplazamiento sea infinito
@@ -953,12 +954,13 @@
       const fin = Math.max(1, ry - innerHeight / 2);
       viajeP = quieto ? 0 : Math.min(1, Math.max(0, scrollY / fin));
       const p = suave(viajeP);
-      const escFinal = (rr.width * 0.33) / (zw * 0.33);    // la perla encaja dentro del anillo de marcas
+      const escFinal = (rr.width * 0.36) / (zw * 0.33);    // la perla encaja dentro del anillo de colores
       tx = (rx - zx) * p; ty = (ry - zy) * p; esc = 1 + (escFinal - 1) * p;
       zonaV.style.transform = `translate(${tx}px, ${ty}px) scale(${esc})`;
+      if (viajeP > 0.3) esfera.style.transform = '';
       const malla = String(Math.max(0, 1 - viajeP * 1.6));          // en «Qué hacemos» solo queda la esfera, limpia
       globos.forEach(g => { g.style.opacity = malla; g.style.pointerEvents = viajeP > 0.6 ? 'none' : ''; });
-      rueda.classList.toggle('con-bola', viajeP > 0.97);
+      rueda.classList.toggle('con-bola', p > 0.85);   // número en blanco en cuanto la bola está casi dentro
     }
     addEventListener('scroll', viaja, { passive: true });
     addEventListener('resize', viaja);
