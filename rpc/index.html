@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rpc España · Propuesta de rediseño</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Identidad rpc: los mismos colores y tipografías de su web ---------- */
+  :root{
+    --azul:#2690C4;      /* inicio del degradado del logo */
+    --violeta:#51398E;   /* tramo intermedio */
+    --morado:#601B7B;    /* 70 % del degradado */
+    --magenta:#BD185F;   /* final del degradado */
+    --tinta:#0F1821;     /* el azul casi negro de su pie */
+    --texto:#212529;
+    --gris:#6E7379;
+    --linea:#E4E6E8;
+    --fondo:#F6F7F8;
+    --grad:linear-gradient(90deg,var(--azul),var(--morado) 70.8%,var(--magenta));
+    --cond:"Roboto Condensed",sans-serif;
+    --sans:"Roboto Condensed",sans-serif;
+    --ancho:1200px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  section{scroll-margin-top:76px}  /* que la cabecera fija no tape el inicio de cada sección */
+  body{font-family:var(--sans);color:var(--texto);background:#fff;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  img,svg{display:block}
+  .envoltura{max-width:var(--ancho);margin:0 auto;padding:0 32px}
+  .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .etiqueta{font-family:var(--cond);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gris)}
+
+  /* ---------- Aviso: es una propuesta, no la web oficial ---------- */
+  .aviso{background:var(--tinta);color:#C9CED3;font-size:12.5px;text-align:center;padding:8px 16px}
+  .aviso strong{color:#fff;font-weight:500}
+
+  /* ---------- Cabecera ---------- */
+  .cabecera{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
+  .cabecera.con-borde{border-color:var(--linea)}
+  .cabecera .envoltura{display:flex;align-items:center;justify-content:space-between;height:76px}
+  .menu{display:flex;gap:34px;list-style:none;font-size:15px}
+  .menu a{position:relative;padding:6px 0}
+  .menu a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--grad);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+  .menu a:hover::after,.menu a.activo::after{transform:scaleX(1)}
+  .boton{display:inline-flex;align-items:center;gap:10px;font-family:var(--cond);font-weight:600;font-size:16px;letter-spacing:.02em;padding:13px 24px;border-radius:999px;background:var(--tinta);color:#fff;border:0;cursor:pointer;position:relative;overflow:hidden;isolation:isolate}
+  .boton::before{content:"";position:absolute;inset:0;background:var(--grad);opacity:1;transition:opacity .35s;z-index:-1}
+  .boton:hover::before{opacity:0}
+  .boton.claro{background:#fff;color:var(--tinta)}
+  .boton.claro::before{opacity:0}
+  .boton.claro:hover::before{opacity:1}
+  .boton.claro:hover{color:#fff}
+  .hamburguesa{display:none;align-items:center;gap:10px;background:none;border:0;font-family:var(--cond);font-size:17px;font-weight:600;color:var(--tinta);cursor:pointer;padding:8px 0}
+  /* Icono: dos rayas que se cruzan al abrir */
+  .hamburguesa i{position:relative;width:22px;height:12px;display:block}
+  .hamburguesa i::before,.hamburguesa i::after{content:"";position:absolute;left:0;right:0;height:2px;background:var(--grad);transition:transform .3s,top .3s}
+  .hamburguesa i::before{top:0}
+  .hamburguesa i::after{top:10px}
+  .menu-abierto .hamburguesa i::before{top:5px;transform:rotate(45deg)}
+  .menu-abierto .hamburguesa i::after{top:5px;transform:rotate(-45deg)}
+  /* Panel del menú en móvil */
+  .menu-movil{position:fixed;inset:0;z-index:15;background:#fff;padding:120px 22px 32px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+  .menu-abierto .menu-movil{opacity:1;visibility:visible}
+  .menu-movil ul{list-style:none}
+  .menu-movil li{border-bottom:1px solid var(--linea);opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}
+  .menu-abierto .menu-movil li{opacity:1;transform:none}
+  .menu-abierto .menu-movil li:nth-child(2){transition-delay:.04s}
+  .menu-abierto .menu-movil li:nth-child(3){transition-delay:.08s}
+  .menu-abierto .menu-movil li:nth-child(4){transition-delay:.12s}
+  .menu-abierto .menu-movil li:nth-child(5){transition-delay:.16s}
+  .menu-movil li a{display:flex;justify-content:space-between;align-items:center;font-family:var(--cond);font-weight:700;font-size:34px;color:var(--tinta);padding:16px 0}
+  .menu-movil li a span{font-size:15px;font-weight:600;color:var(--gris)}
+  .menu-movil .boton{margin-top:auto;justify-content:center;font-size:18px;padding:17px}
+  .menu-abierto{overflow:hidden}
+  .menu-abierto .buscador-ancla{visibility:hidden}
+  .menu-abierto .cabecera{background:#fff}
+
+
+  /* ---------- Buscador «Estoy buscando…» (el guiño) ---------- */
+  .buscador-ancla{position:sticky;top:88px;z-index:19;height:0}
+  .buscador{position:relative;width:min(640px,calc(100% - 44px));margin:0 auto}
+  .barra{display:flex;align-items:center;gap:12px;height:58px;padding:0 22px;background:#fff;border-radius:999px;box-shadow:0 10px 34px -10px rgba(15,24,33,.28),0 0 0 1px rgba(15,24,33,.05);cursor:text}
+  .barra:focus-within{box-shadow:0 10px 34px -10px rgba(81,57,142,.45),0 0 0 2px rgba(81,57,142,.35)}
+  .barra .lupa{flex:none;width:22px;height:22px;color:var(--tinta)}
+  .barra .prefijo{font-size:19px;color:var(--gris);white-space:nowrap}
+  .barra input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:var(--cond);font-weight:700;font-size:19px;color:var(--tinta);padding:0}
+  .barra input::placeholder{color:#B5BAC0;font-weight:700}
+  .barra .accion{flex:none;background:none;border:0;cursor:pointer;color:var(--gris);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;transition:background .2s,transform .3s}
+  .barra .accion:hover{background:var(--fondo)}
+  .buscador.abierto .accion.flecha{transform:rotate(180deg)}
+  .desplegable{position:absolute;left:0;right:0;top:68px;background:#fff;border-radius:14px;box-shadow:0 24px 60px -20px rgba(15,24,33,.4),0 0 0 1px rgba(15,24,33,.05);max-height:min(560px,calc(100vh - 190px));overflow:auto;display:none;overscroll-behavior:contain}
+  .buscador.abierto .desplegable{display:block;animation:entrar .3s cubic-bezier(.2,.7,.2,1)}
+  .sugerencias{list-style:none;padding:12px 0}
+  .sugerencias li button{width:100%;text-align:left;background:none;border:0;cursor:pointer;font-family:var(--cond);font-size:19px;color:var(--gris);padding:12px 30px;display:flex;align-items:center;gap:8px;transition:background .2s}
+  .sugerencias li button:hover,.sugerencias li button.foco{background:var(--fondo)}
+  .sugerencias b{color:var(--tinta);font-weight:700}
+  .sugerencias .nuevo{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--grad);padding:4px 9px;border-radius:999px}
+  .sugerencias .separador{height:1px;background:var(--linea);margin:8px 30px}
+  .pestanas{display:flex;margin:18px 26px 0;border-bottom:2px solid var(--linea)}
+  .pestana{flex:1;background:none;border:0;cursor:pointer;font-family:var(--cond);font-weight:700;font-size:20px;color:var(--tinta);padding:10px 0 14px;display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:-2px;border-bottom:2px solid transparent}
+  .pestana.activa{border-bottom-color:var(--tinta)}
+  .pestana .cuenta{font-size:16px;background:var(--fondo);border-radius:8px;padding:3px 10px}
+  .pestana.activa .cuenta.grad-fondo{background:var(--grad);color:#fff}
+  .resultados{padding:10px 0 16px}
+  .resultado{display:block;padding:16px 30px;transition:background .2s}
+  .resultado:hover{background:var(--fondo)}
+  .resultado strong{display:block;font-family:var(--cond);font-size:20px;color:var(--tinta)}
+  .resultado p{font-size:16px;color:var(--gris);line-height:1.5;margin-top:2px}
+  .resultado mark{background:none;color:var(--violeta);font-weight:700}
+  .sin{padding:20px 30px 4px;font-size:16px;color:var(--gris)}
+  .ficha{margin:8px 16px 4px;padding:22px;border-radius:12px;background:var(--tinta);color:#fff;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;position:relative;overflow:hidden}
+  .ficha::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--grad)}
+  .ficha img{width:76px;height:76px;border-radius:50%;object-fit:cover;padding:3px;background:var(--grad)}
+  .ficha .coincide{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:brightness(1.6)}
+  .ficha strong{display:block;font-family:var(--cond);font-size:22px;line-height:1.2;margin-top:2px}
+  .ficha p{font-size:15px;color:#AEB5BD;line-height:1.45;margin-top:4px}
+  .ficha .enlaces{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+  .ficha .enlaces a{font-family:var(--cond);font-weight:600;font-size:15px;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.2);transition:background .25s,border-color .25s}
+  .ficha .enlaces a:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.5)}
+  .ficha .enlaces a.principal{background:var(--grad);border-color:transparent}
+
+  /* ---------- Portada ---------- */
+  .portada{position:relative;padding:112px 0 40px;overflow:hidden}
+  .portada .envoltura{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:40px}
+  .portada h1{font-family:var(--cond);font-weight:700;font-size:clamp(44px,6.2vw,84px);line-height:1;letter-spacing:-.02em;color:var(--tinta)}
+  .portada h1 .grad{display:inline-block;padding-bottom:.08em}
+  .portada .entrada{font-size:19px;color:var(--gris);max-width:520px;margin:28px 0 36px}
+
+  /* La esfera: su imagen clave, ahora viva (gira despacio y sigue al cursor) */
+  .esfera-zona{position:relative;aspect-ratio:1;max-width:520px;width:100%;justify-self:end}
+  .esfera{position:absolute;inset:6%;border-radius:50%;overflow:hidden;
+    background:radial-gradient(circle at 50% 50%,#8FA6CF 0,#5F7DB8 45%,#3A4F8E 100%);
+    box-shadow:inset -30px -40px 80px rgba(15,24,33,.35),0 60px 90px -40px rgba(81,57,142,.55);
+    transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+  .esfera::before{content:"";position:absolute;inset:-30%;
+    background:conic-gradient(from 0deg,var(--azul),#E7EEF8 18%,#F25AB2 38%,var(--violeta) 55%,var(--azul) 72%,#FFFFFF 86%,var(--azul));
+    filter:blur(38px);opacity:.92;animation:girar 18s linear infinite}
+  .esfera::after{content:"";position:absolute;inset:0;border-radius:50%;
+    background:radial-gradient(circle at 68% 26%,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 30%),
+               radial-gradient(circle at 30% 80%,rgba(15,24,33,.25) 0,rgba(15,24,33,0) 50%)}
+  @keyframes girar{to{transform:rotate(360deg)}}
+  /* Los cuatro cuartos del logo rodean la esfera */
+  .anillo{position:absolute;inset:0;animation:girar 60s linear infinite reverse}
+
+  /* Buscador convertido en accesos directos */
+  .busco{margin-top:56px;border-top:1px solid var(--linea);padding-top:26px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  .busco .etiqueta{margin-right:10px}
+  .chip{font-size:14.5px;padding:10px 18px;border:1px solid var(--linea);border-radius:999px;background:#fff;cursor:pointer;font-family:var(--sans);color:var(--texto);transition:border-color .25s,color .25s,transform .25s}
+  .chip:hover{border-color:currentColor;transform:translateY(-2px)}
+  .chip[data-fase="0"]:hover{color:var(--azul)}
+  .chip[data-fase="1"]:hover{color:var(--violeta)}
+  .chip[data-fase="2"]:hover{color:var(--morado)}
+  .chip[data-fase="3"]:hover{color:var(--magenta)}
+
+  /* ---------- Método: un círculo, cuatro cuartos ---------- */
+  .metodo{background:var(--fondo);padding:120px 0}
+  .metodo-cab{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:64px}
+  .metodo h2,.seccion h2,.talento h2{font-family:var(--cond);font-weight:700;font-size:clamp(34px,4.2vw,56px);line-height:1.04;letter-spacing:-.015em;color:var(--tinta)}
+  .metodo-cab p{color:var(--gris);font-size:17px;max-width:460px}
+  .metodo-cuerpo{display:grid;grid-template-columns:.9fr 1.1fr;gap:72px;align-items:center}
+  .rueda{position:relative;aspect-ratio:1;max-width:460px;width:100%}
+  .rueda svg{width:100%;height:100%;overflow:visible}
+  .cuarto{cursor:pointer;transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1);transform-origin:230px 230px;opacity:.22}
+  .cuarto.activo{opacity:1}
+  .cuarto:hover{opacity:.7}
+  .cuarto.activo:hover{opacity:1}
+  .rueda-centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+  .rueda-centro .num{font-family:var(--cond);font-weight:800;font-size:96px;line-height:1;transition:color .4s}
+  .rueda-centro .nombre{font-family:var(--cond);font-weight:600;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);margin-top:6px}
+  .fases-nav{display:flex;gap:8px;margin-bottom:34px;flex-wrap:wrap}
+  .fase-btn{font-family:var(--cond);font-weight:600;font-size:16px;padding:9px 18px;border-radius:999px;border:1px solid var(--linea);background:#fff;cursor:pointer;color:var(--gris);transition:all .3s}
+  .fase-btn.activo{color:#fff;border-color:transparent}
+  .fase-texto h3{font-family:var(--cond);font-weight:700;font-size:clamp(28px,3vw,40px);line-height:1.1;color:var(--tinta);margin-bottom:22px}
+  .fase-texto p{font-size:17px;color:#3D434A;margin-bottom:14px;max-width:560px}
+  .fase-texto .cierre{display:inline-flex;align-items:center;gap:10px;font-family:var(--cond);font-weight:600;font-size:18px;margin-top:14px}
+  .fase-texto .cierre svg{transition:transform .3s}
+  .fase-texto .cierre:hover svg{transform:translateX(4px)}
+  .fase-panel{display:none;animation:entrar .5s cubic-bezier(.2,.7,.2,1)}
+  .fase-panel.activo{display:block}
+  @keyframes entrar{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .progreso{height:2px;background:var(--linea);margin-top:40px;max-width:560px;overflow:hidden}
+  .progreso span{display:block;height:100%;width:0;background:var(--grad)}
+
+  /* ---------- Clientes ---------- */
+  .seccion{padding:120px 0}
+  .clientes-cab{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:56px}
+  .clientes-cab p{color:var(--gris);max-width:380px}
+  .cinta{overflow:hidden;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+  .cinta-pista{display:flex;width:max-content;animation:deslizar 55s linear infinite}
+  .cinta:hover .cinta-pista{animation-play-state:paused}
+  .cinta-pista img{height:120px;width:auto;margin:0 18px;mix-blend-mode:multiply;filter:grayscale(1);opacity:.45;transition:opacity .3s}
+  .cinta-pista img:hover{opacity:1}
+  @keyframes deslizar{to{transform:translateX(-50%)}}
+
+  /* ---------- Talento ---------- */
+  .talento{background:var(--tinta);color:#fff;position:relative;overflow:hidden}
+  .talento .envoltura{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;padding-top:120px;padding-bottom:120px}
+  .talento h2{color:#fff}
+  .talento p{color:#AEB5BD;font-size:18px;margin:24px 0 36px;max-width:460px}
+  .talento .marca-agua{position:absolute;right:-120px;top:50%;transform:translateY(-50%);width:640px;opacity:.07;pointer-events:none}
+  .foto-equipo{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:4/3}
+  .foto-equipo img{width:100%;height:100%;object-fit:cover}
+  .foto-equipo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(15,24,33,.55))}
+  .foto-equipo .cuarto-foto{position:absolute;right:-60px;bottom:-60px;width:220px;z-index:1}
+
+  /* ---------- Reconocimientos ---------- */
+  .reconoc-cab{display:flex;justify-content:space-between;align-items:end;gap:40px}
+  .reconoc-cab p{color:var(--gris);max-width:380px}
+  .sellos{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:56px}
+  .sello{border:1px solid var(--linea);border-radius:8px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;text-align:center;transition:border-color .3s,transform .3s}
+  .sello:hover{border-color:var(--violeta);transform:translateY(-3px)}
+  .sello img{height:110px;width:100%;object-fit:contain}
+  .sello span{font-size:13.5px;color:var(--gris);line-height:1.35}
+
+  /* ---------- Contacto ---------- */
+  .contacto{background:var(--fondo)}
+  .contacto .envoltura{display:grid;grid-template-columns:.9fr 1.1fr;gap:80px;padding-top:120px;padding-bottom:120px}
+  .persona{display:flex;gap:24px;align-items:center;margin-top:48px}
+  .avatar{width:128px;height:128px;border-radius:50%;object-fit:cover;padding:4px;background:var(--grad)}
+  .persona strong{font-family:var(--cond);font-size:24px;display:block;color:var(--tinta)}
+  .persona span{font-size:14.5px;color:var(--gris)}
+  .persona a{display:block;font-size:15px;color:var(--azul);margin-top:2px}
+  form{background:#fff;border-radius:8px;padding:40px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .campo{display:flex;flex-direction:column;gap:6px}
+  .campo.ancho{grid-column:1/-1}
+  label{font-size:13px;font-weight:500;color:var(--gris)}
+  input,textarea{font:inherit;font-size:16px;border:0;border-bottom:1px solid var(--linea);padding:10px 0;background:transparent;outline:0;transition:border-color .3s;resize:vertical}
+  input:focus,textarea:focus{border-bottom-color:var(--violeta)}
+  .acepto{grid-column:1/-1;display:flex;gap:10px;align-items:center;font-size:14px;color:var(--gris)}
+  .acepto input{width:auto}
+  form .boton{justify-self:start}
+  .gracias{grid-column:1/-1;font-family:var(--cond);font-size:20px;color:var(--violeta);display:none}
+
+  /* ---------- Pie ---------- */
+  footer{background:var(--tinta);color:#8E969F;font-size:14px;border-top:8px solid;border-image:var(--grad) 1}
+  footer .envoltura{display:flex;justify-content:space-between;align-items:center;gap:24px;padding-top:44px;padding-bottom:44px;flex-wrap:wrap}
+  footer nav{display:flex;gap:26px;flex-wrap:wrap}
+  footer a:hover{color:#fff}
+
+  /* ---------- Móvil ---------- */
+  @media (max-width:900px){
+    .envoltura{padding:0 22px}
+    .menu{display:none}
+    .cabecera .boton{display:none}
+    .hamburguesa{display:flex}
+    .portada{padding-top:96px}
+    .buscador-ancla{top:84px}
+    .barra{height:52px;padding:0 16px;gap:8px}
+    .barra .prefijo,.barra input{font-size:17px}
+    .ficha{grid-template-columns:1fr}
+    .portada .envoltura,.metodo-cab,.metodo-cuerpo,.talento .envoltura,.contacto .envoltura{grid-template-columns:1fr}
+    .esfera-zona{justify-self:center;max-width:340px;order:-1}
+    .metodo,.seccion{padding:80px 0}
+    .rueda{max-width:320px;margin:0 auto}
+    .clientes-cab{flex-direction:column;align-items:start}
+    .sellos{grid-template-columns:1fr 1fr}.reconoc-cab{flex-direction:column;align-items:start}
+    .talento .envoltura,.contacto .envoltura{padding-top:80px;padding-bottom:80px;gap:48px}
+    form{grid-template-columns:1fr;padding:28px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Aviso honesto: es una propuesta personal, no la web oficial -->
+<div class="aviso">Propuesta de rediseño no oficial de <strong>rpc-partners.com/spain_es</strong> · Tania de Azevedo</div>
+
+<!-- Plantilla del logo rpc (su SVG original, sin tocar proporciones) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gradLogo" x1="0" y1="19" x2="83" y2="19" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2690C4"/><stop offset=".708" stop-color="#601B7B"/><stop offset="1" stop-color="#BD185F"/>
+    </linearGradient>
+    <symbol id="logo" viewBox="0 0 83 38">
+      <path d="M56.7748 11.5216H61.1524C61.1749 11.5222 61.1969 11.515 61.2147 11.5011C61.2325 11.4873 61.245 11.4677 61.2501 11.4456C61.5773 9.75275 62.3998 8.19677 63.6121 6.97731C64.8244 5.75785 66.3712 4.93051 68.0542 4.60143C68.0766 4.59643 68.0966 4.58401 68.1111 4.56618C68.1256 4.54834 68.1337 4.52612 68.1342 4.50308V0.0997251C68.1339 0.085254 68.1306 0.0710044 68.1245 0.0579083C68.1184 0.0448122 68.1095 0.0331648 68.0986 0.0237281C68.0876 0.0182134 68.0754 0.0153439 68.0631 0.0153439C68.0507 0.0153439 68.0386 0.0182134 68.0275 0.0237281C65.1427 0.383004 62.4598 1.70097 60.4044 3.76854C58.3489 5.8361 57.0387 8.53487 56.6815 11.4367C56.6765 11.4487 56.6739 11.4616 56.6739 11.4747C56.6739 11.4877 56.6765 11.5007 56.6815 11.5127C56.6954 11.5212 56.711 11.5265 56.7272 11.528C56.7433 11.5296 56.7596 11.5274 56.7748 11.5216Z"/>
+      <path d="M68.0275 26.4886C68.0393 26.4893 68.051 26.4872 68.0618 26.4826C68.0726 26.4779 68.0822 26.4708 68.0898 26.4618C68.1005 26.4532 68.1093 26.4424 68.1155 26.43C68.1216 26.4176 68.125 26.404 68.1253 26.3902V21.9869C68.1255 21.9641 68.1176 21.9421 68.1028 21.9248C68.0881 21.9075 68.0677 21.8962 68.0453 21.893C66.3631 21.5622 64.8172 20.7343 63.6051 19.5152C62.3931 18.296 61.5701 16.7409 61.2413 15.0488C61.2363 15.0263 61.2239 15.0061 61.2062 14.9915C61.1885 14.977 61.1664 14.9688 61.1435 14.9683H56.766C56.7522 14.9686 56.7387 14.972 56.7264 14.9782C56.7141 14.9844 56.7034 14.9932 56.6949 15.0041C56.69 15.0154 56.6874 15.0275 56.6874 15.0398C56.6874 15.0522 56.69 15.0643 56.6949 15.0756C57.0507 17.9757 58.3587 20.6734 60.4116 22.7409C62.4646 24.8083 65.1448 26.1273 68.0275 26.4886Z"/>
+      <path d="M71.654 26.493C74.5385 26.133 77.221 24.8148 79.2763 22.7474C81.3316 20.68 82.6421 17.9816 83 15.0801C82.999 15.054 82.9897 15.0289 82.9733 15.0086C82.9644 14.9971 82.9529 14.9879 82.9398 14.9817C82.9267 14.9755 82.9123 14.9724 82.8978 14.9728H78.5203C78.4979 14.9734 78.4764 14.9818 78.4595 14.9964C78.4425 15.0111 78.431 15.0311 78.4269 15.0533C78.1015 16.7449 77.282 18.3005 76.0731 19.5212C74.8643 20.7419 73.3211 21.5724 71.6407 21.9064C71.6183 21.9097 71.5978 21.921 71.5831 21.9382C71.5684 21.9555 71.5604 21.9775 71.5607 22.0003V26.3768C71.5599 26.3908 71.5627 26.4048 71.569 26.4173C71.5752 26.4299 71.5846 26.4406 71.5962 26.4483C71.6005 26.4606 71.6082 26.4714 71.6185 26.4793C71.6287 26.4873 71.6411 26.492 71.654 26.493Z"/>
+      <path d="M39.6825 0.001376C36.7988 0.362324 34.1173 1.68094 32.0629 3.74828C30.0085 5.81563 28.6986 8.51348 28.3409 11.4143C28.3359 11.4264 28.3333 11.4393 28.3333 11.4523C28.3333 11.4654 28.3359 11.4783 28.3409 11.4903C28.3599 11.5094 28.3853 11.5206 28.412 11.5216H32.794C32.816 11.522 32.8374 11.5146 32.8544 11.5007C32.8715 11.4868 32.8832 11.4673 32.8873 11.4456C33.2154 9.74948 34.041 8.19103 35.2577 6.97117C36.4743 5.7513 38.0263 4.92593 39.7136 4.60143C39.7355 4.59629 39.755 4.5837 39.7688 4.56578C39.7826 4.54787 39.7897 4.52572 39.7892 4.50308V0.0997251C39.7897 0.0855502 39.7872 0.071419 39.7819 0.0583011C39.7765 0.0451832 39.7684 0.0333891 39.758 0.0237281C39.7478 0.0146889 39.7358 0.00800469 39.7227 0.00414363C39.7097 0.000282575 39.6959 -0.000662018 39.6825 0.001376Z"/>
+      <path d="M43.2956 4.60143C44.9788 4.92995 46.526 5.7571 47.7384 6.97666C48.9508 8.19622 49.7731 9.7525 50.0997 11.4456C50.1039 11.4673 50.1155 11.4868 50.1326 11.5007C50.1496 11.5146 50.171 11.522 50.193 11.5216H54.575C54.6017 11.5206 54.6271 11.5094 54.6461 11.4903C54.6548 11.4799 54.6613 11.4678 54.6651 11.4547C54.669 11.4416 54.67 11.4279 54.6683 11.4143C54.3106 8.51348 53.0008 5.81563 50.9464 3.74828C48.8919 1.68094 46.2104 0.362324 43.3267 0.001376C43.3133 -0.000662018 43.2995 0.000282575 43.2865 0.00414363C43.2734 0.00800469 43.2614 0.0146889 43.2512 0.0237281C43.2409 0.0333891 43.2327 0.0451832 43.2274 0.0583011C43.222 0.071419 43.2195 0.0855502 43.2201 0.0997251V4.50308C43.2195 4.52572 43.2267 4.54787 43.2404 4.56578C43.2542 4.5837 43.2737 4.59629 43.2956 4.60143Z"/>
+      <path d="M39.7136 21.9064C38.0312 21.5776 36.4848 20.7509 35.2726 19.5323C34.0603 18.3137 33.2375 16.7587 32.9096 15.0667C32.9046 15.0442 32.8922 15.024 32.8745 15.0094C32.8568 14.9948 32.8347 14.9867 32.8118 14.9862H28.4431C28.418 14.9874 28.3942 14.9982 28.3769 15.0165C28.3595 15.0349 28.3498 15.0592 28.3498 15.0846V37.9194C28.353 37.9419 28.3643 37.9625 28.3815 37.9773C28.3986 37.9921 28.4205 38.0001 28.4431 37.9999H32.8207C32.8333 38.0005 32.8459 37.9985 32.8578 37.9941C32.8696 37.9896 32.8804 37.9828 32.8896 37.974C32.8987 37.9652 32.906 37.9547 32.9109 37.943C32.9159 37.9313 32.9185 37.9187 32.9184 37.906V23.5068C34.84 25.1418 37.1936 26.178 39.6914 26.4886C39.7033 26.4939 39.7161 26.4966 39.7292 26.4966C39.7422 26.4966 39.755 26.4939 39.7669 26.4886C39.7772 26.4798 39.7853 26.4688 39.7907 26.4564C39.7961 26.444 39.7986 26.4306 39.798 26.4171V21.9869C39.7938 21.9664 39.7834 21.9478 39.7683 21.9334C39.7532 21.919 39.7341 21.9096 39.7136 21.9064Z"/>
+      <path d="M43.3267 26.4886C46.2093 26.1277 48.8897 24.8095 50.9432 22.743C52.9968 20.6765 54.3062 17.9798 54.6639 15.0801C54.6662 15.0665 54.6654 15.0527 54.6616 15.0395C54.6577 15.0263 54.6509 15.0142 54.6416 15.0041C54.6331 14.9932 54.6223 14.9844 54.6101 14.9782C54.5978 14.972 54.5843 14.9686 54.5705 14.9683H50.1886C50.1668 14.9687 50.1458 14.9764 50.1289 14.9902C50.112 15.004 50.1002 15.023 50.0952 15.0443C49.771 16.7396 48.9504 18.2987 47.7388 19.5215C46.5272 20.7442 44.9799 21.5747 43.2956 21.9064C43.2741 21.9106 43.2547 21.9223 43.2408 21.9395C43.227 21.9567 43.2197 21.9782 43.2201 22.0003V26.3768C43.2195 26.3903 43.2221 26.4038 43.2275 26.4162C43.2328 26.4286 43.241 26.4396 43.2512 26.4483C43.2587 26.4615 43.2698 26.4723 43.2832 26.4795C43.2965 26.4866 43.3116 26.4897 43.3267 26.4886Z"/>
+      <path d="M14.9906 0.001376C14.9768 -0.00122944 14.9625 -0.000121731 14.9492 0.00458744C14.936 0.0092966 14.9242 0.0174407 14.915 0.0281985C14.9045 0.0367495 14.8962 0.0477076 14.8908 0.0601533C14.8854 0.072599 14.883 0.0861692 14.8839 0.0997251V4.50755C14.8835 4.52964 14.8909 4.55117 14.9047 4.56834C14.9185 4.58551 14.9379 4.59723 14.9595 4.60143C16.6444 4.92924 18.1935 5.75588 19.4082 6.97533C20.6229 8.19478 21.4477 9.75144 21.7769 11.4456C21.781 11.4673 21.7927 11.4868 21.8098 11.5007C21.8268 11.5146 21.8482 11.522 21.8702 11.5216H26.221C26.2478 11.5206 26.2732 11.5094 26.2922 11.4903C26.3009 11.4799 26.3074 11.4678 26.3112 11.4547C26.315 11.4416 26.3161 11.4279 26.3144 11.4143C25.9575 8.51614 24.6503 5.82032 22.5994 3.7533C20.5485 1.68627 17.8711 0.366025 14.9906 0.001376Z"/>
+      <path d="M11.3508 0.001376C8.46519 0.359725 5.78124 1.67728 3.72491 3.74493C1.66859 5.81258 0.357712 8.51185 0.00033543 11.4143C-0.000807462 11.4282 0.000977906 11.4421 0.00557397 11.4552C0.01017 11.4683 0.0174725 11.4803 0.0270006 11.4903C0.045955 11.5094 0.0713395 11.5206 0.0981076 11.5216H4.47563C4.49759 11.522 4.51899 11.5146 4.53606 11.5007C4.55313 11.4868 4.56478 11.4673 4.56896 11.4456C4.89816 9.75172 5.72234 8.19513 6.93603 6.97508C8.14972 5.75502 9.69771 4.927 11.3819 4.59696C11.4031 4.59267 11.422 4.58078 11.435 4.5635C11.4481 4.54622 11.4545 4.52475 11.453 4.50308V0.0997251C11.4538 0.0719385 11.4443 0.044843 11.4263 0.0237281C11.416 0.014937 11.4039 0.00841019 11.3909 0.00456221C11.3779 0.00071423 11.3642 -0.000370811 11.3508 0.001376Z"/>
+      <path d="M4.47119 14.9683H0.0936634C0.0810243 14.9683 0.068514 14.9709 0.0568911 14.9759C0.0452683 14.9809 0.0347752 14.9882 0.0260482 14.9974C0.0173212 15.0066 0.0105422 15.0175 0.00612223 15.0294C0.00170229 15.0413 -0.000266441 15.054 0.00033543 15.0667V26.3768C0.000309406 26.4021 0.00999811 26.4265 0.0273835 26.4448C0.0447689 26.4631 0.0685106 26.474 0.0936634 26.4752H4.47119C4.48383 26.4752 4.49634 26.4726 4.50796 26.4676C4.51958 26.4626 4.53008 26.4553 4.53881 26.4461C4.54753 26.4369 4.55431 26.426 4.55873 26.4141C4.56315 26.4022 4.56512 26.3895 4.56452 26.3768V15.0667C4.56512 15.054 4.56315 15.0413 4.55873 15.0294C4.55431 15.0175 4.54753 15.0066 4.53881 14.9974C4.53008 14.9882 4.51958 14.9809 4.50796 14.9759C4.49634 14.9709 4.48383 14.9683 4.47119 14.9683Z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- Cabecera -->
+<header class="cabecera" id="cabecera">
+  <div class="envoltura">
+    <a href="#" aria-label="rpc, inicio"><svg width="83" height="38" fill="url(#gradLogo)"><use href="#logo"/></svg></a>
+    <ul class="menu">
+      <li><a href="#metodo" class="activo">Qué hacemos</a></li>
+      <li><a href="#clientes">Clientes</a></li>
+      <li><a href="#talento">Talento</a></li>
+      <li><a href="#talento">Carrera</a></li>
+      <li><a href="#reconocimientos">Quiénes somos</a></li>
+    </ul>
+    <a href="#contacto" class="boton">Hablemos</a>
+    <button class="hamburguesa" id="hamburguesa" aria-expanded="false" aria-controls="menuMovil"><span>Menú</span><i aria-hidden="true"></i></button>
+  </div>
+</header>
+
+<!-- Menú de móvil: se abre con el botón «Menú» -->
+<nav class="menu-movil" id="menuMovil" aria-label="Menú principal">
+  <ul>
+    <li><a href="#metodo">Qué hacemos <span>01</span></a></li>
+    <li><a href="#clientes">Clientes <span>02</span></a></li>
+    <li><a href="#talento">Talento <span>03</span></a></li>
+    <li><a href="#talento">Carrera <span>04</span></a></li>
+    <li><a href="#reconocimientos">Quiénes somos <span>05</span></a></li>
+  </ul>
+  <a href="#contacto" class="boton">Hablemos</a>
+</nav>
+
+<!-- Buscador «Estoy buscando…», como el de su web, pero con sorpresa -->
+<div class="buscador-ancla">
+  <div class="buscador" id="buscador">
+    <label class="barra" for="busca">
+      <svg class="lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <span class="prefijo">Estoy buscando</span>
+      <input id="busca" type="text" autocomplete="off" spellcheck="false" placeholder="">
+      <button type="button" class="accion flecha" id="buscaAccion" aria-label="Abrir sugerencias">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </label>
+    <div class="desplegable" id="desplegable"></div>
+  </div>
+</div>
+
+<main>
+  <!-- Portada -->
+  <section class="portada">
+    <div class="envoltura">
+      <div>
+        <p class="etiqueta">The Retail Performance Company · España</p>
+        <h1 style="margin-top:22px">Transformamos<br>tu negocio<br><span class="grad">desde el cliente.</span></h1>
+        <p class="entrada">Somos una consultoría que acompaña todo el proceso: desde la estrategia hasta su puesta en marcha en el punto de venta.</p>
+        <a href="#metodo" class="boton">Descubre cómo trabajamos
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </a>
+      </div>
+
+      <div class="esfera-zona" id="esferaZona">
+        <!-- Los cuatro cuartos de círculo, la pieza con la que está hecho el logo -->
+        <svg class="anillo" viewBox="0 0 400 400" fill="none" stroke-width="5" stroke-linecap="butt">
+          <path d="M200 8 A192 192 0 0 1 392 200" stroke="#2690C4"/>
+          <path d="M392 212 A192 192 0 0 1 212 392" stroke="#51398E" opacity=".55"/>
+          <path d="M188 392 A192 192 0 0 1 8 212" stroke="#601B7B" opacity=".35"/>
+          <path d="M8 188 A192 192 0 0 1 188 8" stroke="#BD185F" opacity=".7"/>
+        </svg>
+        <div class="esfera" id="esfera"></div>
+      </div>
+    </div>
+
+    <!-- Su buscador «Hola. ¿Qué buscas?» convertido en accesos a cada fase -->
+    <div class="envoltura">
+      <div class="busco">
+        <span class="etiqueta">¿Qué necesitas?</span>
+        <button class="chip" data-fase="0">Conocer mejor a mis clientes</button>
+        <button class="chip" data-fase="1">Diseñar una estrategia</button>
+        <button class="chip" data-fase="2">Llevarla a la tienda</button>
+        <button class="chip" data-fase="3">Medir y mejorar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Método -->
+  <section class="metodo" id="metodo">
+    <div class="envoltura">
+      <div class="metodo-cab">
+        <div>
+          <p class="etiqueta">Qué hacemos</p>
+          <h2 style="margin-top:16px">Un círculo completo,<br>en cuatro fases.</h2>
+        </div>
+        <p>Aportamos valor poniendo al cliente en el centro, desde la creación de la estrategia hasta su implementación en los puntos de venta.</p>
+      </div>
+
+      <div class="metodo-cuerpo">
+        <!-- Rueda: cada fase es un cuarto de círculo, como las piezas del logo -->
+        <div class="rueda">
+          <svg viewBox="0 0 460 460" fill="none">
+            <g class="cuarto" data-fase="0"><path d="M236 20 A210 210 0 0 1 440 224" stroke="#2690C4" stroke-width="44"/></g>
+            <g class="cuarto" data-fase="1"><path d="M440 236 A210 210 0 0 1 236 440" stroke="#51398E" stroke-width="44"/></g>
+            <g class="cuarto" data-fase="2"><path d="M224 440 A210 210 0 0 1 20 236" stroke="#601B7B" stroke-width="44"/></g>
+            <g class="cuarto" data-fase="3"><path d="M20 224 A210 210 0 0 1 224 20" stroke="#BD185F" stroke-width="44"/></g>
+          </svg>
+          <div class="rueda-centro">
+            <span class="num" id="ruedaNum">01</span>
+            <span class="nombre" id="ruedaNombre">Explorar</span>
+          </div>
+        </div>
+
+        <div class="fase-texto">
+          <div class="fases-nav">
+            <button class="fase-btn" data-fase="0">Explorar</button>
+            <button class="fase-btn" data-fase="1">Pensar</button>
+            <button class="fase-btn" data-fase="2">Actuar</button>
+            <button class="fase-btn" data-fase="3">Transformar</button>
+          </div>
+
+          <div class="fase-panel" data-fase="0">
+            <h3>Conocer al cliente a través de los datos</h3>
+            <p>Procesar con inteligencia los datos relevantes del cliente es clave para crear una experiencia superior y aumentar su valor.</p>
+            <p>Usamos métodos y herramientas innovadoras para entender a fondo a los clientes y sus necesidades.</p>
+            <a href="#contacto" class="cierre grad">¡Empecemos a explorar! <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#601B7B" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          </div>
+          <div class="fase-panel" data-fase="1">
+            <h3>Diseñar una estrategia centrada en el cliente</h3>
+            <p>Los recorridos de cliente pensados para el futuro son la base de toda experiencia que crea valor, online y en el mundo real.</p>
+            <p>Conectando personas, estructuras y datos, creamos un modelo de valor que da lugar a interacciones «phygitales».</p>
+            <a href="#contacto" class="cierre grad">¡Compartamos ideas! <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#601B7B" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          </div>
+          <div class="fase-panel" data-fase="2">
+            <h3>Implementar experiencias que crean valor</h3>
+            <p>La mayoría de las ideas se pierden en el camino que va de la presentación al punto de venta.</p>
+            <p>Para dar vida a la experiencia de cliente elegida, formamos a las personas e implantamos una organización eficaz, con una mentalidad orientada a hacer realidad las ideas.</p>
+            <a href="#contacto" class="cierre grad">¡Hagámoslo! <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#601B7B" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          </div>
+          <div class="fase-panel" data-fase="3">
+            <h3>Gestionar el rendimiento de forma sostenible</h3>
+            <p>Entender cómo interactúan los puntos de contacto en un entorno omnicanal es la base de la mejora continua. Pero dirigir solo con datos y KPI no basta.</p>
+            <p>Por eso llevamos a tu organización y a tu equipo programas integrados de gestión del rendimiento y de marketing online y offline.</p>
+            <a href="#contacto" class="cierre grad">¡Aumentemos tu rendimiento! <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#601B7B" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          </div>
+
+          <div class="progreso"><span id="progreso"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Clientes (en la web real irían sus logotipos en gris) -->
+  <section class="seccion" id="clientes">
+    <div class="envoltura">
+      <div class="clientes-cab">
+        <div>
+          <p class="etiqueta">Nuestros clientes</p>
+          <h2 style="margin-top:16px">Marcas que ya<br>confían en nosotros.</h2>
+        </div>
+        <p>Del automóvil a los seguros, la tecnología o el retail de lujo.</p>
+      </div>
+    </div>
+    <div class="cinta">
+      <div class="cinta-pista" id="cinta">
+        <img src="img/clientes/allianz.png" alt="Allianz"><img src="img/clientes/bmw.png" alt="BMW"><img src="img/clientes/telekom.png" alt="Telekom"><img src="img/clientes/google.png" alt="Google"><img src="img/clientes/nespresso.png" alt="Nespresso"><img src="img/clientes/leica.png" alt="Leica"><img src="img/clientes/vodafone.png" alt="Vodafone"><img src="img/clientes/rolls-royce.png" alt="Rolls-Royce"><img src="img/clientes/mini.png" alt="MINI"><img src="img/clientes/hyundai.png" alt="Hyundai"><img src="img/clientes/osram.png" alt="OSRAM"><img src="img/clientes/braun.png" alt="Braun"><img src="img/clientes/man.png" alt="MAN"><img src="img/clientes/claas.png" alt="Claas"><img src="img/clientes/datev.png" alt="DATEV"><img src="img/clientes/zeppelin-cat.png" alt="Zeppelin Cat"><img src="img/clientes/renault-trucks.png" alt="Renault Trucks"><img src="img/clientes/oberpollinger.png" alt="Oberpollinger"><img src="img/clientes/alphabet.png" alt="Alphabet">
+      </div>
+    </div>
+  </section>
+
+  <!-- Talento -->
+  <section class="talento" id="talento">
+    <svg class="marca-agua" viewBox="0 0 83 38" fill="#fff"><use href="#logo"/></svg>
+    <div class="envoltura">
+      <div>
+        <p class="etiqueta" style="color:#8E969F">Talento y carrera</p>
+        <h2 style="margin-top:16px">Solo brillamos<br>con <span class="grad">personas que brillan.</span></h2>
+        <p>Nuestro equipo, lleno de gente entusiasta, crea un entorno inspirador y una gran plataforma para que crezcas.</p>
+        <a href="#contacto" class="boton claro">Únete al equipo
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </a>
+      </div>
+      <!-- Foto real del equipo -->
+      <div class="foto-equipo">
+        <img src="img/equipo.webp" alt="Equipo de rpc caminando por Madrid">
+      </div>
+    </div>
+  </section>
+
+  <!-- Reconocimientos y certificaciones -->
+  <section class="seccion" id="reconocimientos">
+    <div class="envoltura">
+      <div class="reconoc-cab">
+        <div>
+          <p class="etiqueta">Quiénes somos</p>
+          <h2 style="margin-top:16px">Reconocimientos<br>y certificaciones.</h2>
+        </div>
+        <p>Somos una joint venture de BMW Group y H&amp;Z, con calidad y seguridad certificadas.</p>
+      </div>
+      <div class="sellos">
+        <div class="sello"><img src="img/premio-joint-venture.jpg" alt="Joint venture de BMW Group y H&amp;Z"><span>BMW Group + H&amp;Z</span></div>
+        <div class="sello"><img src="img/premio-brand-eins.jpg" alt="brand eins Best Consultants 2023"><span>Best Consultants 2023</span></div>
+        <div class="sello"><img src="img/premio-brand-ex.jpg" alt="Brand Ex Award 2023"><span>Brand Ex Award 2023</span></div>
+        <div class="sello"><img src="img/premio-iconic.jpg" alt="Iconic Award 2022"><span>Iconic Award 2022</span></div>
+        <div class="sello"><img src="img/tisax.jpg" alt="TISAX"><span>TISAX</span></div>
+        <div class="sello"><img src="img/iso27001.png" alt="ISO 27001"><span>ISO 27001</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contacto -->
+  <section class="contacto" id="contacto">
+    <div class="envoltura">
+      <div>
+        <p class="etiqueta">Contacto</p>
+        <h2 style="margin-top:16px;font-family:var(--cond);font-weight:700;font-size:clamp(34px,4.2vw,56px);line-height:1.04;color:var(--tinta)">¿Cómo podemos<br><span class="grad">ayudarte?</span></h2>
+        <p style="color:var(--gris);font-size:17px;margin-top:20px;max-width:400px">Estamos listos para poner en marcha tu transformación.</p>
+        <div class="persona">
+          <img class="avatar" src="img/christoph-kunz.jpg" alt="Christoph Kunz">
+          <div>
+            <strong>Christoph Kunz</strong>
+            <span>Partner</span>
+            <a href="mailto:info-es@rpc-partners.com">info-es@rpc-partners.com</a>
+          </div>
+        </div>
+      </div>
+
+      <form id="formulario">
+        <div class="campo"><label for="nombre">Nombre</label><input id="nombre" required></div>
+        <div class="campo"><label for="empresa">Empresa</label><input id="empresa"></div>
+        <div class="campo ancho"><label for="correo">Correo electrónico</label><input id="correo" type="email" required></div>
+        <div class="campo ancho"><label for="mensaje">¿En qué podemos ayudarte?</label><textarea id="mensaje" rows="3"></textarea></div>
+        <label class="acepto"><input type="checkbox" required> Acepto la política de privacidad</label>
+        <button class="boton" type="submit">Enviar mensaje</button>
+        <p class="gracias" id="gracias">Gracias. Esto es una maqueta: el mensaje no se ha enviado.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="envoltura">
+    <svg width="66" height="30" fill="#fff"><use href="#logo"/></svg>
+    <nav><a href="#contacto">Contacto</a><a href="#">Aviso legal</a><a href="#">Política de privacidad</a><a href="#">Pie de imprenta</a></nav>
+    <span>© rpc – the retail performance company – 2026</span>
+  </div>
+</footer>
+
+<script>
+  // ---------- Datos de las cuatro fases ----------
+  const fases = [
+    { nombre: 'Explorar',    color: '#2690C4' },
+    { nombre: 'Pensar',      color: '#51398E' },
+    { nombre: 'Actuar',      color: '#601B7B' },
+    { nombre: 'Transformar', color: '#BD185F' }
+  ];
+  const DURACION = 7000;               // ms que dura cada fase en el modo automático
+  let actual = 0, inicio = 0, pausado = false;
+
+  // Activa una fase: rueda, número central, botones y texto
+  function activar(i) {
+    actual = i;
+    inicio = performance.now();
+    document.querySelectorAll('.cuarto').forEach(c => c.classList.toggle('activo', +c.dataset.fase === i));
+    document.querySelectorAll('.fase-panel').forEach(p => p.classList.toggle('activo', +p.dataset.fase === i));
+    document.querySelectorAll('.fase-btn').forEach(b => {
+      const si = +b.dataset.fase === i;
+      b.classList.toggle('activo', si);
+      b.style.background = si ? fases[i].color : '';
+    });
+    const num = document.getElementById('ruedaNum');
+    num.textContent = '0' + (i + 1);
+    num.style.color = fases[i].color;
+    document.getElementById('ruedaNombre').textContent = fases[i].nombre;
+  }
+
+  // Clic en botones, cuartos de la rueda y accesos de la portada
+  document.querySelectorAll('.fase-btn, .cuarto').forEach(el =>
+    el.addEventListener('click', () => { activar(+el.dataset.fase); pausado = true; }));
+  document.querySelectorAll('.chip').forEach(el =>
+    el.addEventListener('click', () => {
+      activar(+el.dataset.fase); pausado = true;
+      document.getElementById('metodo').scrollIntoView({ behavior: 'smooth' });
+    }));
+
+  // Avance automático con barra de progreso (se para si la persona elige una fase)
+  const barra = document.getElementById('progreso');
+  function bucle(t) {
+    if (!pausado) {
+      const p = Math.min((t - inicio) / DURACION, 1);
+      barra.style.width = (p * 100) + '%';
+      if (p >= 1) activar((actual + 1) % 4);
+    } else {
+      barra.style.width = '100%';
+    }
+    requestAnimationFrame(bucle);
+  }
+  activar(0);
+  requestAnimationFrame(bucle);
+
+  // La esfera sigue suavemente al cursor
+  const zona = document.getElementById('esferaZona'), esfera = document.getElementById('esfera');
+  window.addEventListener('mousemove', e => {
+    const r = zona.getBoundingClientRect();
+    const x = (e.clientX - (r.left + r.width / 2)) / window.innerWidth;
+    const y = (e.clientY - (r.top + r.height / 2)) / window.innerHeight;
+    esfera.style.transform = `translate(${x * 24}px, ${y * 24}px)`;
+  });
+
+  // Duplica la cinta de clientes para que el desplazamiento sea infinito
+  const cinta = document.getElementById('cinta');
+  cinta.innerHTML += cinta.innerHTML;
+
+  // Borde de la cabecera al hacer scroll
+  const cab = document.getElementById('cabecera');
+  window.addEventListener('scroll', () => cab.classList.toggle('con-borde', scrollY > 10));
+
+  // Formulario de maqueta: no envía nada
+  document.getElementById('formulario').addEventListener('submit', e => {
+    e.preventDefault();
+    document.getElementById('gracias').style.display = 'block';
+  });
+
+  // ---------- Buscador «Estoy buscando…» ----------
+  // Lo que puedo hacer por rpc: cada búsqueda lleva a una pieza de mi trabajo
+  const servicios = [
+    { t: 'Diseñadora gráfica', claves: 'diseñadora diseñador diseño gráfico grafica branding marca identidad creativa', d: 'Identidad, campañas y piezas de marca coherentes con el universo rpc: el degradado, la esfera y los cuartos de círculo.' },
+    { t: 'Diseñadora web', claves: 'web landing ux ui html css front página maquetación digital wordpress', d: 'Webs y landings como esta propuesta: diseñadas y maquetadas en código, rápidas y pensadas para el móvil.' },
+    { t: 'Newsletters', claves: 'newsletter email mailing correo boletín comunicación interna', d: 'Plantillas de email modulares que se ven bien en Outlook y Gmail, para clientes o para el equipo.' },
+    { t: 'Artes finales', claves: 'artes finales arte final imprenta print pdf preimpresión impresión producción', d: 'Archivos listos para imprenta, con sangrados, tintas y medidas revisados al detalle.' },
+    { t: 'Publicidad online', claves: 'publicidad online banner redes sociales social rrss linkedin instagram motion vídeo video digital ads anuncio', d: 'Banners, piezas para LinkedIn y redes, vídeos cortos y motion para campañas.' },
+    { t: 'Publicidad offline', claves: 'publicidad offline cartel cartelería punto de venta pdv folleto flyer retail tienda señalética expositor', d: 'Cartelería de punto de venta, folletos y señalética, para llevar la estrategia a la tienda.' },
+    { t: 'Presentaciones', claves: 'presentación presentaciones powerpoint keynote deck propuesta informe cliente plantilla', d: 'Presentaciones y propuestas de cliente claras, con plantillas que todo el equipo pueda usar.' }
+  ];
+  // Las sugerencias del desplegable: las dos de su web y las mías
+  const sugerencias = ['Trabajo', 'Contacto', null, ...servicios.map(s => s.t)];
+  // El texto de ejemplo que se va escribiendo solo
+  const ejemplos = ['diseñadora gráfica', 'diseñadora web', 'newsletters', 'artes finales', 'publicidad online', 'publicidad offline'];
+
+  const buscador = document.getElementById('buscador');
+  const campo = document.getElementById('busca');
+  const desplegable = document.getElementById('desplegable');
+  const accion = document.getElementById('buscaAccion');
+  let pestana = 'todos';
+
+  // Quita tildes y mayúsculas para comparar
+  const normal = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const escapa = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // Marca en violeta las palabras buscadas
+  function resalta(texto, q) {
+    const palabras = normal(q).split(/\s+/).filter(p => p.length > 2);
+    if (!palabras.length) return escapa(texto);
+    const n = normal(texto);
+    let html = '', i = 0;
+    while (i < texto.length) {
+      const p = palabras.find(p => n.startsWith(p, i));
+      if (p) { html += '<mark>' + escapa(texto.slice(i, i + p.length)) + '</mark>'; i += p.length; }
+      else { html += escapa(texto[i]); i++; }
+    }
+    return html;
+  }
+
+  // Busca entre los servicios (Trabajo los enseña todos)
+  function buscar(q) {
+    const n = normal(q.trim());
+    if (['trabajo', 'empleo', 'puesto', 'candidata', 'candidato', 'vacante', 'talento'].some(p => n.includes(p))) return servicios;
+    const palabras = n.split(/\s+/).filter(p => p.length > 2);
+    return servicios.filter(s => palabras.some(p => normal(s.t + ' ' + s.claves).includes(p)));
+  }
+
+  // La ficha que sale en todas las búsquedas
+  function ficha(q, hay) {
+    const titulo = q.trim() ? escapa(q.trim()) : 'talento';
+    return `
+      <div class="ficha">
+        <img src="img/tania.jpg" alt="Tania de Azevedo">
+        <div>
+          <span class="coincide">${hay ? 'Coincidencia del 100 %' : 'Mejor resultado'}</span>
+          <strong>Tania de Azevedo</strong>
+          <p>Diseñadora gráfica y web. ${hay ? 'Encaja con «' + titulo + '».' : 'No he encontrado «' + titulo + '», pero puedo aprenderlo.'} Me gustaría unirme a rpc en España.</p>
+        </div>
+        <div class="enlaces">
+          <a class="principal" href="https://taniadeazevedo.es" target="_blank" rel="noopener">Ver portfolio</a>
+          <a href="mailto:taniadeazevedoribeiro@gmail.com?subject=Hola%20Tania%2C%20desde%20rpc">Escribirme</a>
+          <a href="https://www.linkedin.com/in/tania-de-azevedo-ribeiro" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>`;
+  }
+
+  // Pinta el desplegable: sugerencias si está vacío, resultados si hay texto
+  function pinta() {
+    const q = campo.value;
+    accion.classList.toggle('flecha', !q);
+    accion.innerHTML = q
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>';
+
+    if (!q.trim()) {
+      desplegable.innerHTML = '<ul class="sugerencias">' + sugerencias.map(s => s === null
+        ? '<li class="separador" aria-hidden="true"></li>'
+        : `<li><button type="button" data-q="${s}">Estoy buscando <b>${s}</b>${['Trabajo', 'Contacto'].includes(s) ? '' : '<span class="nuevo">Nuevo</span>'}</button></li>`
+      ).join('') + '</ul>';
+      return;
+    }
+
+    // «Contacto» lleva directo a la ficha y al formulario de rpc
+    const esContacto = normal(q).includes('contact');
+    const encontrados = esContacto ? [] : buscar(q);
+    const hay = esContacto || encontrados.length > 0;
+    const lista = encontrados.map(s => `
+      <a class="resultado" href="#contacto"><strong>${resalta(s.t, q)}</strong><p>${s.d}</p></a>`).join('');
+    const total = encontrados.length + 1;
+
+    desplegable.innerHTML = `
+      <div class="pestanas">
+        <button type="button" class="pestana ${pestana === 'todos' ? 'activa' : ''}" data-p="todos">todos <span class="cuenta">${total}</span></button>
+        <button type="button" class="pestana ${pestana === 'candidatas' ? 'activa' : ''}" data-p="candidatas">candidatas <span class="cuenta grad-fondo">1</span></button>
+      </div>
+      ${ficha(q, hay)}
+      ${pestana === 'todos' ? (lista ? '<div class="resultados">' + lista + '</div>' : (esContacto ? '<a class="resultado" href="#contacto"><strong>Contacto de rpc España</strong><p>Christoph Kunz, Partner · info-es@rpc-partners.com</p></a>' : '<p class="sin">Sin más resultados para «' + escapa(q.trim()) + '».</p>')) : ''}`;
+  }
+
+  function abre() { buscador.classList.add('abierto'); pinta(); }
+  function cierra() { buscador.classList.remove('abierto'); }
+
+  campo.addEventListener('focus', abre);
+  campo.addEventListener('input', () => { pestana = 'todos'; abre(); });
+  campo.addEventListener('keydown', e => { if (e.key === 'Escape') { cierra(); campo.blur(); } });
+
+  // Flecha: abre/cierra · Aspa: borra
+  accion.addEventListener('click', e => {
+    e.preventDefault();
+    if (campo.value) { campo.value = ''; campo.focus(); pinta(); }
+    else if (buscador.classList.contains('abierto')) cierra();
+    else campo.focus();
+  });
+
+  // Clic en una sugerencia o en una pestaña
+  desplegable.addEventListener('click', e => {
+    const s = e.target.closest('[data-q]');
+    const p = e.target.closest('[data-p]');
+    if (s) { campo.value = s.dataset.q; pestana = 'todos'; pinta(); campo.focus(); }
+    if (p) { pestana = p.dataset.p; pinta(); }
+    if (e.target.closest('a[href^="#"]')) cierra();
+  });
+
+  // Clic fuera: se cierra
+  document.addEventListener('click', e => { if (!buscador.contains(e.target)) cierra(); });
+
+  // Texto de ejemplo que se escribe y se borra solo
+  let ej = 0, letra = 0, borrando = false;
+  function teclea() {
+    const palabra = ejemplos[ej];
+    if (!borrando) { letra++; if (letra > palabra.length) { borrando = true; return setTimeout(teclea, 1600); } }
+    else { letra--; if (letra === 0) { borrando = false; ej = (ej + 1) % ejemplos.length; } }
+    campo.placeholder = palabra.slice(0, letra);
+    setTimeout(teclea, borrando ? 35 : 75);
+  }
+  teclea();
+
+  // ---------- Menú de móvil ----------
+  const hamburguesa = document.getElementById('hamburguesa');
+  function menu(abrir) {
+    document.body.classList.toggle('menu-abierto', abrir);
+    hamburguesa.setAttribute('aria-expanded', abrir);
+    hamburguesa.querySelector('span').textContent = abrir ? 'Cerrar' : 'Menú';
+  }
+  hamburguesa.addEventListener('click', () => menu(!document.body.classList.contains('menu-abierto')));
+  // Al elegir una sección (o pulsar Escape) se cierra
+  document.querySelectorAll('#menuMovil a').forEach(a => a.addEventListener('click', () => menu(false)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
+  // Si se agranda la ventana a escritorio, se cierra
+  matchMedia('(min-width:901px)').addEventListener('change', e => { if (e.matches) menu(false); });
+</script>
+<!-- Avisos al móvil cuando alguien abre la propuesta (el mismo script del portfolio) -->
+<script src="../js/avisos.js" defer></script>
+</body>
+</html>
