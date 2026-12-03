@@ -132,7 +132,7 @@
 
   /* La esfera: su imagen clave, ahora viva (gira despacio y sigue al cursor) */
   .esfera-zona{position:relative;aspect-ratio:1;max-width:520px;width:100%;justify-self:end}
-  .esfera{position:absolute;inset:6%;border-radius:50%;overflow:hidden;
+  .esfera{position:absolute;inset:17%;border-radius:50%;overflow:hidden;z-index:1;
     background:radial-gradient(circle at 50% 50%,#8FA6CF 0,#5F7DB8 45%,#3A4F8E 100%);
     box-shadow:inset -30px -40px 80px rgba(15,24,33,.35),0 60px 90px -40px rgba(81,57,142,.55);
     transition:transform .6s cubic-bezier(.2,.7,.2,1)}
@@ -145,6 +145,46 @@
   @keyframes girar{to{transform:rotate(360deg)}}
   /* Los cuatro cuartos del logo rodean la esfera */
   .anillo{position:absolute;inset:0;animation:girar 60s linear infinite reverse}
+
+  /* ---------- Capa tech ---------- */
+  /* Globo de partículas: puntos de datos que envuelven la esfera */
+  .globo{position:absolute;inset:0;width:100%;height:100%}
+  .globo.detras{z-index:0}
+  .globo.delante{z-index:2;cursor:grab;touch-action:pan-y}
+  .globo.delante.arrastrando{cursor:grabbing}
+  .globo.delante.sobre-nodo{cursor:pointer}
+  .hud{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:10px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);white-space:nowrap;pointer-events:none}
+  .hud i{width:7px;height:7px;border-radius:50%;background:var(--magenta);box-shadow:0 0 0 0 rgba(189,24,95,.5);animation:latido 1.8s infinite}
+  .hud b{color:var(--tinta);font-weight:700;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right}
+  @keyframes latido{70%{box-shadow:0 0 0 9px rgba(189,24,95,0)}100%{box-shadow:0 0 0 0 rgba(189,24,95,0)}}
+
+  /* Barra de progreso de lectura con el degradado */
+  .progreso-lectura{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--grad);transform-origin:left;transform:scaleX(0)}
+
+  /* Titular: el degradado se desliza despacio */
+  .portada h1 .grad{background-size:200% 100%;animation:brillo 7s ease-in-out infinite alternate}
+  @keyframes brillo{to{background-position:100% 0}}
+
+  /* Tarjetas con foco de luz que sigue al cursor */
+  .foco-luz{position:relative;isolation:isolate}
+  .foco-luz::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+    background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),var(--azul),var(--morado) 45%,transparent 70%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s}
+  .foco-luz:hover::after{opacity:1}
+
+  /* Inclinación 3D */
+  .inclina{transition:transform .5s cubic-bezier(.2,.7,.2,1);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+
+  /* Rueda del método: el cuarto se adelanta al pasar el ratón y gira un anillo de datos */
+  .cuarto path{transition:stroke-width .4s}
+  .cuarto:hover{transform:scale(1.035)}
+  .cuarto.activo path{filter:drop-shadow(0 10px 22px rgba(81,57,142,.35))}
+  .ticks{transform-origin:230px 230px;animation:girar 40s linear infinite}
+
+  /* Logos de clientes: en color al pasar el ratón */
+  .cinta-pista img{transition:opacity .3s,filter .3s}
+  .cinta-pista img:hover{filter:none}
+
 
   /* Buscador convertido en accesos directos */
   .busco{margin-top:56px;border-top:1px solid var(--linea);padding-top:26px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
@@ -302,6 +342,7 @@
       <li><a href="#reconocimientos">Quiénes somos</a></li>
     </ul>
     <a href="#contacto" class="boton">Hablemos</a>
+    <span class="progreso-lectura" id="progresoLectura"></span>
     <button class="hamburguesa" id="hamburguesa" aria-expanded="false" aria-controls="menuMovil"><span>Menú</span><i aria-hidden="true"></i></button>
   </div>
 </header>
@@ -354,7 +395,10 @@
           <path d="M188 392 A192 192 0 0 1 8 212" stroke="#601B7B" opacity=".35"/>
           <path d="M8 188 A192 192 0 0 1 188 8" stroke="#BD185F" opacity=".7"/>
         </svg>
+        <canvas class="globo detras" id="globoDetras" aria-hidden="true"></canvas>
         <div class="esfera" id="esfera"></div>
+        <canvas class="globo delante" id="globoDelante" aria-label="Globo interactivo: arrastra para girarlo y toca un nodo para ver cada fase"></canvas>
+        <div class="hud"><i></i>Arrastra el globo · <b id="hudPuntos">0</b> puntos de cliente</div>
       </div>
     </div>
 
@@ -385,6 +429,7 @@
         <!-- Rueda: cada fase es un cuarto de círculo, como las piezas del logo -->
         <div class="rueda">
           <svg viewBox="0 0 460 460" fill="none">
+            <circle class="ticks" cx="230" cy="230" r="168" stroke="#C9CED3" stroke-width="6" stroke-dasharray="1.5 9.5"/>
             <g class="cuarto" data-fase="0"><path d="M236 20 A210 210 0 0 1 440 224" stroke="#2690C4" stroke-width="44"/></g>
             <g class="cuarto" data-fase="1"><path d="M440 236 A210 210 0 0 1 236 440" stroke="#51398E" stroke-width="44"/></g>
             <g class="cuarto" data-fase="2"><path d="M224 440 A210 210 0 0 1 20 236" stroke="#601B7B" stroke-width="44"/></g>
@@ -466,7 +511,7 @@
         </a>
       </div>
       <!-- Foto real del equipo -->
-      <div class="foto-equipo">
+      <div class="foto-equipo inclina">
         <img src="img/equipo.webp" alt="Equipo de rpc caminando por Madrid">
       </div>
     </div>
@@ -483,12 +528,12 @@
         <p>Somos una joint venture de BMW Group y H&amp;Z, con calidad y seguridad certificadas.</p>
       </div>
       <div class="sellos">
-        <div class="sello"><img src="img/premio-joint-venture.jpg" alt="Joint venture de BMW Group y H&amp;Z"><span>BMW Group + H&amp;Z</span></div>
-        <div class="sello"><img src="img/premio-brand-eins.jpg" alt="brand eins Best Consultants 2023"><span>Best Consultants 2023</span></div>
-        <div class="sello"><img src="img/premio-brand-ex.jpg" alt="Brand Ex Award 2023"><span>Brand Ex Award 2023</span></div>
-        <div class="sello"><img src="img/premio-iconic.jpg" alt="Iconic Award 2022"><span>Iconic Award 2022</span></div>
-        <div class="sello"><img src="img/tisax.jpg" alt="TISAX"><span>TISAX</span></div>
-        <div class="sello"><img src="img/iso27001.png" alt="ISO 27001"><span>ISO 27001</span></div>
+        <div class="sello foco-luz"><img src="img/premio-joint-venture.jpg" alt="Joint venture de BMW Group y H&amp;Z"><span>BMW Group + H&amp;Z</span></div>
+        <div class="sello foco-luz"><img src="img/premio-brand-eins.jpg" alt="brand eins Best Consultants 2023"><span>Best Consultants 2023</span></div>
+        <div class="sello foco-luz"><img src="img/premio-brand-ex.jpg" alt="Brand Ex Award 2023"><span>Brand Ex Award 2023</span></div>
+        <div class="sello foco-luz"><img src="img/premio-iconic.jpg" alt="Iconic Award 2022"><span>Iconic Award 2022</span></div>
+        <div class="sello foco-luz"><img src="img/tisax.jpg" alt="TISAX"><span>TISAX</span></div>
+        <div class="sello foco-luz"><img src="img/iso27001.png" alt="ISO 27001"><span>ISO 27001</span></div>
       </div>
     </div>
   </section>
@@ -510,7 +555,7 @@
         </div>
       </div>
 
-      <form id="formulario">
+      <form id="formulario" class="foco-luz">
         <div class="campo"><label for="nombre">Nombre</label><input id="nombre" required></div>
         <div class="campo"><label for="empresa">Empresa</label><input id="empresa"></div>
         <div class="campo ancho"><label for="correo">Correo electrónico</label><input id="correo" type="email" required></div>
@@ -743,6 +788,211 @@
     setTimeout(teclea, borrando ? 35 : 75);
   }
   teclea();
+
+  // =====================================================================
+  //  CAPA TECH
+  // =====================================================================
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- Globo de partículas ----------
+  (function () {
+    const zonaG = document.getElementById('esferaZona');
+    const atras = document.getElementById('globoDetras'), delante = document.getElementById('globoDelante');
+    const cA = atras.getContext('2d'), cD = delante.getContext('2d');
+    const N = 1100;                                    // puntos del globo
+    const puntos = [];
+    const oro = Math.PI * (3 - Math.sqrt(5));          // reparto uniforme (espiral de Fibonacci)
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), a = i * oro;
+      puntos.push({ x: Math.cos(a) * r, y, z: Math.sin(a) * r, d: 0 });
+    }
+    // Cuatro nodos: las fases del método, repartidas por el globo
+    const nodos = fases.map((f, i) => {
+      const lat = [0.35, -0.25, 0.15, -0.4][i], lon = i * Math.PI / 2 + 0.4;
+      return { x: Math.cos(lat) * Math.cos(lon), y: -Math.sin(lat), z: Math.cos(lat) * Math.sin(lon), i };
+    });
+
+    // Colores del degradado del logo según la posición horizontal
+    const paradas = [[0, [38, 144, 196]], [0.708, [96, 27, 123]], [1, [189, 24, 95]]];
+    function color(t) {
+      t = Math.min(1, Math.max(0, t));
+      const k = t < 0.708 ? 0 : 1, [t0, a] = paradas[k], [t1, b] = paradas[k + 1], u = (t - t0) / (t1 - t0);
+      return a.map((v, j) => Math.round(v + (b[j] - v) * u));
+    }
+
+    let W = 0, dpr = 1;
+    function medir() {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      W = zonaG.clientWidth;
+      [atras, delante].forEach(c => { c.width = W * dpr; c.height = W * dpr; });
+    }
+    medir();
+    addEventListener('resize', medir);
+
+    // Giro con inercia: se arrastra y vuelve solo a su velocidad tranquila
+    let ry = 0, rx = -0.25, vy = 0.003, vx = 0, arrastre = null;
+    const raton = { x: 0, y: 0, dentro: false };
+    const ondas = [];
+
+    function local(e) {
+      const r = delante.getBoundingClientRect();
+      return { x: (e.clientX - r.left - r.width / 2) / (r.width * 0.4), y: (e.clientY - r.top - r.height / 2) / (r.width * 0.4) };
+    }
+    let nodoSobre = -1;
+    delante.addEventListener('pointerdown', e => {
+      const p = local(e);
+      arrastre = { x: e.clientX, y: e.clientY, movido: 0, p };
+      delante.setPointerCapture(e.pointerId);
+      delante.classList.add('arrastrando');
+    });
+    delante.addEventListener('pointermove', e => {
+      const p = local(e);
+      raton.x = p.x; raton.y = p.y; raton.dentro = true;
+      if (arrastre) {
+        const dx = e.clientX - arrastre.x, dy = e.clientY - arrastre.y;
+        arrastre.movido += Math.abs(dx) + Math.abs(dy);
+        vy = dx * 0.006; vx = dy * 0.004;
+        arrastre.x = e.clientX; arrastre.y = e.clientY;
+      }
+    });
+    delante.addEventListener('pointerleave', () => { raton.dentro = false; });
+    delante.addEventListener('pointerup', e => {
+      delante.classList.remove('arrastrando');
+      if (arrastre && arrastre.movido < 6) {
+        if (nodoSobre >= 0) {                              // toca un nodo → esa fase del método
+          activar(nodoSobre); pausado = true;
+          document.getElementById('metodo').scrollIntoView({ behavior: 'smooth' });
+        } else {
+          const p = arrastre.p, q = p.x * p.x + p.y * p.y;  // toca el globo → onda expansiva
+          if (q < 1) ondas.push({ x: p.x, y: p.y, z: Math.sqrt(1 - q), t: performance.now() });
+        }
+      }
+      arrastre = null;
+    });
+
+    // Contador del HUD
+    const hud = document.getElementById('hudPuntos');
+    let mostrado = 0;
+
+    function rota(p, cy, sy, cx, sx) {
+      const x1 = p.x * cy + p.z * sy, z1 = -p.x * sy + p.z * cy;
+      return { x: x1, y: p.y * cx - z1 * sx, z: p.y * sx + z1 * cx };
+    }
+
+    function dibuja(t) {
+      if (!arrastre) { vy += (0.003 - vy) * 0.03; vx += (0 - vx) * 0.05; }
+      if (!quieto) { ry += vy; rx = Math.max(-1.1, Math.min(1.1, rx + vx)); }
+      const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+      const S = W * dpr, c = S / 2, R = S * 0.4;
+      cA.clearRect(0, 0, S, S); cD.clearRect(0, 0, S, S);
+
+      // Ondas activas (duran 1,6 s)
+      for (let k = ondas.length - 1; k >= 0; k--) if (t - ondas[k].t > 1600) ondas.splice(k, 1);
+
+      for (const p of puntos) {
+        const v = rota(p, cy, sy, cx, sx);
+        let empuje = 0;
+        // El cursor abre un hueco en la cara visible
+        if (raton.dentro && v.z > 0) {
+          const d = Math.hypot(v.x - raton.x, v.y - raton.y);
+          if (d < 0.38) empuje += Math.pow(1 - d / 0.38, 2) * 0.22;
+        }
+        // Ondas que recorren la superficie desde el punto tocado
+        for (const o of ondas) {
+          const ang = Math.acos(Math.max(-1, Math.min(1, v.x * o.x + v.y * o.y + v.z * o.z)));
+          const frente = (t - o.t) / 1600 * Math.PI, dist = ang - frente;
+          if (Math.abs(dist) < 0.35) empuje += Math.cos(dist / 0.35 * Math.PI / 2) * 0.16 * (1 - frente / Math.PI);
+        }
+        p.d += (empuje - p.d) * 0.18;
+        const r = 1 + p.d, prof = (v.z + 1) / 2;
+        const px = c + v.x * R * r, py = c + v.y * R * r;
+        const [cr, cg, cb] = color((v.x + 1) / 2);
+        const ctx = v.z >= 0 ? cD : cA;
+        ctx.fillStyle = `rgba(${cr},${cg},${cb},${v.z >= 0 ? 0.5 + prof * 0.5 : 0.15 + prof * 0.3})`;
+        const tam = (1 + prof * 1.9 + p.d * 7) * dpr;
+        ctx.fillRect(px - tam / 2, py - tam / 2, tam, tam);
+      }
+
+      // Nodos de las fases, con su nombre cuando están delante
+      nodoSobre = -1;
+      for (const n of nodos) {
+        const v = rota(n, cy, sy, cx, sx);
+        const px = c + v.x * R * 1.04, py = c + v.y * R * 1.04;
+        const col = fases[n.i].color, activo = n.i === actual;
+        const ctx = v.z >= 0 ? cD : cA;
+        ctx.globalAlpha = v.z >= 0 ? 1 : 0.25;
+        // pulso
+        const pulso = (t / 1400 + n.i / 4) % 1;
+        ctx.beginPath(); ctx.arc(px, py, (6 + pulso * 16) * dpr, 0, 7);
+        ctx.strokeStyle = col; ctx.lineWidth = 1.2 * dpr; ctx.globalAlpha *= 1 - pulso; ctx.stroke();
+        ctx.globalAlpha = v.z >= 0 ? 1 : 0.25;
+        ctx.beginPath(); ctx.arc(px, py, (activo ? 7 : 5) * dpr, 0, 7);
+        ctx.fillStyle = col; ctx.fill();
+        ctx.lineWidth = 2 * dpr; ctx.strokeStyle = '#fff'; ctx.stroke();
+        if (v.z > 0.15) {
+          ctx.font = `700 ${13 * dpr}px "Roboto Condensed", sans-serif`;
+          const txt = '0' + (n.i + 1) + ' ' + fases[n.i].nombre.toUpperCase();
+          const tw = ctx.measureText(txt).width, ly = py - 12 * dpr;
+          const lx = px > c ? px - 12 * dpr - tw : px + 12 * dpr;  // a la derecha del centro, la etiqueta va a la izquierda
+          ctx.fillStyle = 'rgba(255,255,255,.92)';
+          ctx.beginPath(); ctx.roundRect(lx - 7 * dpr, ly - 15 * dpr, tw + 14 * dpr, 22 * dpr, 11 * dpr); ctx.fill();
+          ctx.fillStyle = col; ctx.fillText(txt, lx, ly);
+          if (raton.dentro && Math.hypot((px - c) / R - raton.x, (py - c) / R - raton.y) < 0.09) nodoSobre = n.i;
+        }
+        ctx.globalAlpha = 1;
+      }
+      delante.classList.toggle('sobre-nodo', nodoSobre >= 0);
+
+      // El contador sube hasta N la primera vez
+      if (mostrado < N) { mostrado = Math.min(N, mostrado + 23); hud.textContent = mostrado.toLocaleString('es-ES'); }
+      requestAnimationFrame(dibuja);
+    }
+    requestAnimationFrame(dibuja);
+  })();
+
+  // ---------- Barra de progreso de lectura ----------
+  const barraLectura = document.getElementById('progresoLectura');
+  addEventListener('scroll', () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    barraLectura.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  }, { passive: true });
+
+  // ---------- Foco de luz en tarjetas ----------
+  document.querySelectorAll('.foco-luz').forEach(el => el.addEventListener('pointermove', e => {
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }));
+
+  // ---------- Inclinación 3D de la foto del equipo ----------
+  document.querySelectorAll('.inclina').forEach(el => {
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--ry', ((e.clientX - r.left) / r.width - 0.5) * 8 + 'deg');
+      el.style.setProperty('--rx', -((e.clientY - r.top) / r.height - 0.5) * 8 + 'deg');
+    });
+    el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+  });
+
+  // ---------- Botones magnéticos ----------
+  if (matchMedia('(hover: hover)').matches && !quieto) document.querySelectorAll('.boton').forEach(b => {
+    b.style.transition = 'transform .35s cubic-bezier(.2,.7,.2,1)';
+    b.addEventListener('pointermove', e => {
+      const r = b.getBoundingClientRect();
+      b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px, ${(e.clientY - r.top - r.height / 2) * 0.3}px)`;
+    });
+    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+  });
+
+  // ---------- La cinta de clientes acelera con el scroll ----------
+  (function () {
+    const pista = document.getElementById('cinta');
+    let ultimo = scrollY, extra = 0;
+    addEventListener('scroll', () => { extra = Math.min(6, extra + Math.abs(scrollY - ultimo) * 0.02); ultimo = scrollY; }, { passive: true });
+    pista.getAnimations().forEach(a => {
+      (function bucle() { a.playbackRate = 1 + extra; extra *= 0.94; requestAnimationFrame(bucle); })();
+    });
+  })();
 
   // ---------- Menú de móvil ----------
   const hamburguesa = document.getElementById('hamburguesa');
