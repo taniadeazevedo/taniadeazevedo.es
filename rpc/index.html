@@ -238,6 +238,8 @@
   .talento{background:var(--tinta);color:#fff;position:relative;overflow:hidden}
   .talento .envoltura{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;padding-top:120px;padding-bottom:120px}
   .talento h2{color:#fff}
+  /* Sobre fondo oscuro, el mismo degradado pero más luminoso para que contraste */
+  .talento .grad{background-image:linear-gradient(90deg,#6CC6F2,#B58BEA 60%,#FF6FA8)}
   .talento p{color:#AEB5BD;font-size:18px;margin:24px 0 36px;max-width:460px}
   .talento .marca-agua{position:absolute;right:-120px;top:50%;transform:translateY(-50%);width:640px;opacity:.07;pointer-events:none}
   .foto-equipo{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:4/3}
@@ -493,7 +495,7 @@
     <div class="envoltura">
       <div>
         <p class="etiqueta" style="color:#8E969F">Talento y carrera</p>
-        <h2 style="margin-top:16px">Solo brillamos<br>con <span class="grad">personas que brillan.</span></h2>
+        <h2 style="margin-top:16px">Solo brillamos<br>con <span class="grad">personas<br>que brillan.</span></h2>
         <p>Nuestro equipo, lleno de gente entusiasta, crea un entorno inspirador y una gran plataforma para que crezcas.</p>
         <a href="#contacto" class="boton claro">Únete al equipo
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
