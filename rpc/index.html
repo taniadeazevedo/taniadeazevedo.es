@@ -950,8 +950,8 @@
       const zx = rz.left + rz.width / 2 - tx + scrollX, zy = rz.top + rz.height / 2 - ty + scrollY;
       const zw = rz.width / esc;
       const rx = rr.left + rr.width / 2 + scrollX, ry = rr.top + rr.height / 2 + scrollY;
-      // Termina cuando el centro de la rueda está en mitad de la pantalla
-      const fin = Math.max(1, ry - innerHeight / 2);
+      // Termina en cuanto la rueda asoma por abajo: desde ahí la bola ya va pegada a su centro
+      const fin = Math.max(300, ry - innerHeight * 0.85);
       viajeP = quieto ? 0 : Math.min(1, Math.max(0, scrollY / fin));
       const p = suave(viajeP);
       const escFinal = (rr.width * 0.36) / (zw * 0.33);    // la perla encaja dentro del anillo de colores
