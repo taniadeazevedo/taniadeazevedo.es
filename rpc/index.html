@@ -81,8 +81,8 @@
 
 
   /* ---------- Buscador «Estoy buscando…» (el guiño) ---------- */
-  .buscador-ancla{position:sticky;top:88px;z-index:19;height:0}
-  .buscador{position:relative;width:min(640px,calc(100% - 44px));margin:0 auto}
+  .buscador-ancla{position:sticky;top:76px;z-index:19;height:0}
+  .buscador{position:relative;top:14px;width:min(640px,calc(100% - 44px));margin:0 auto}  /* aire bajo la cabecera para que no se tape */
   .barra{display:flex;align-items:center;gap:12px;height:58px;padding:0 22px;background:#fff;border-radius:999px;box-shadow:0 10px 34px -10px rgba(15,24,33,.28),0 0 0 1px rgba(15,24,33,.05);cursor:text}
   .barra:focus-within{box-shadow:0 10px 34px -10px rgba(81,57,142,.45),0 0 0 2px rgba(81,57,142,.35)}
   .barra .lupa{flex:none;width:22px;height:22px;color:var(--tinta)}
@@ -124,14 +124,14 @@
   .ficha .enlaces a.principal{background:var(--grad);border-color:transparent}
 
   /* ---------- Portada ---------- */
-  .portada{position:relative;padding:112px 0 40px;overflow:hidden}
+  .portada{position:relative;padding:112px 0 40px}
   .portada .envoltura{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:40px}
   .portada h1{font-family:var(--cond);font-weight:700;font-size:clamp(44px,6.2vw,84px);line-height:1;letter-spacing:-.02em;color:var(--tinta)}
   .portada h1 .grad{display:inline-block;padding-bottom:.08em}
   .portada .entrada{font-size:19px;color:var(--gris);max-width:520px;margin:28px 0 36px}
 
   /* La esfera: su imagen clave, ahora viva (gira despacio y sigue al cursor) */
-  .esfera-zona{position:relative;aspect-ratio:1;max-width:520px;width:100%;justify-self:end}
+  .esfera-zona{position:relative;z-index:5;aspect-ratio:1;max-width:520px;width:100%;justify-self:end;will-change:transform;transform-origin:50% 50%}
   .esfera{position:absolute;inset:17%;border-radius:50%;overflow:hidden;z-index:1;
     background:radial-gradient(circle at 50% 50%,#8FA6CF 0,#5F7DB8 45%,#3A4F8E 100%);
     box-shadow:inset -30px -40px 80px rgba(15,24,33,.35),0 60px 90px -40px rgba(81,57,142,.55);
@@ -170,11 +170,10 @@
   /* Inclinación 3D */
   .inclina{transition:transform .5s cubic-bezier(.2,.7,.2,1);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 
-  /* Rueda del método: el cuarto se adelanta al pasar el ratón y gira un anillo de datos */
+  /* Rueda del método: el cuarto se adelanta al pasar el ratón */
   .cuarto path{transition:stroke-width .4s}
   .cuarto:hover{transform:scale(1.035)}
   .cuarto.activo path{filter:drop-shadow(0 10px 22px rgba(81,57,142,.35))}
-  .ticks{transform-origin:230px 230px;animation:girar 40s linear infinite}
 
   /* Logos de clientes: en color al pasar el ratón */
   .cinta-pista img{transition:opacity .3s,filter .3s}
@@ -203,8 +202,12 @@
   .cuarto.activo{opacity:1}
   .cuarto:hover{opacity:.7}
   .cuarto.activo:hover{opacity:1}
-  .rueda-centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
-  .rueda-centro .num{font-family:var(--cond);font-weight:800;font-size:96px;line-height:1;transition:color .4s}
+  .rueda-centro{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+  .rueda-centro .num{font-family:var(--cond);font-weight:800;font-size:96px;line-height:1;transition:color .4s,text-shadow .4s}
+  .rueda-centro .nombre{transition:color .4s}
+  /* Cuando la bola llega al centro de la rueda, el número va en blanco */
+  .rueda.con-bola .num{color:#fff!important;text-shadow:0 4px 24px rgba(15,24,33,.35)}
+  .rueda.con-bola .nombre{color:#fff;text-shadow:0 2px 12px rgba(15,24,33,.4)}
   .rueda-centro .nombre{font-family:var(--cond);font-weight:600;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);margin-top:6px}
   .fases-nav{display:flex;gap:8px;margin-bottom:34px;flex-wrap:wrap}
   .fase-btn{font-family:var(--cond);font-weight:600;font-size:16px;padding:9px 18px;border-radius:999px;border:1px solid var(--linea);background:#fff;cursor:pointer;color:var(--gris);transition:all .3s}
@@ -283,7 +286,7 @@
     .cabecera .boton{display:none}
     .hamburguesa{display:flex}
     .portada{padding-top:96px}
-    .buscador-ancla{top:84px}
+    .buscador-ancla{top:76px}
     .barra{height:52px;padding:0 16px;gap:8px}
     .barra .prefijo,.barra input{font-size:17px}
     .ficha{grid-template-columns:1fr}
@@ -416,7 +419,6 @@
         <!-- Rueda: cada fase es un cuarto de círculo, como las piezas del logo -->
         <div class="rueda">
           <svg viewBox="0 0 460 460" fill="none">
-            <circle class="ticks" cx="230" cy="230" r="168" stroke="#C9CED3" stroke-width="6" stroke-dasharray="1.5 9.5"/>
             <g class="cuarto" data-fase="0"><path d="M236 20 A210 210 0 0 1 440 224" stroke="#2690C4" stroke-width="44"/></g>
             <g class="cuarto" data-fase="1"><path d="M440 236 A210 210 0 0 1 236 440" stroke="#51398E" stroke-width="44"/></g>
             <g class="cuarto" data-fase="2"><path d="M224 440 A210 210 0 0 1 20 236" stroke="#601B7B" stroke-width="44"/></g>
@@ -780,6 +782,7 @@
   //  CAPA TECH
   // =====================================================================
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let viajeP = 0;                                     // 0 = bola en la portada, 1 = bola dentro de la rueda
 
   // ---------- Globo de partículas ----------
   (function () {
@@ -913,11 +916,12 @@
         ctx.beginPath(); ctx.arc(px, py, (activo ? 7 : 5) * dpr, 0, 7);
         ctx.fillStyle = col; ctx.fill();
         ctx.lineWidth = 2 * dpr; ctx.strokeStyle = '#fff'; ctx.stroke();
-        if (v.z > 0.15) {
+        if (v.z > 0.15 && viajeP < 0.5) {
           ctx.font = `700 ${13 * dpr}px "Roboto Condensed", sans-serif`;
           const txt = '0' + (n.i + 1) + ' ' + fases[n.i].nombre.toUpperCase();
           const tw = ctx.measureText(txt).width, ly = py - 12 * dpr;
           const lx = px > c ? px - 12 * dpr - tw : px + 12 * dpr;  // a la derecha del centro, la etiqueta va a la izquierda
+          ctx.globalAlpha *= 1 - viajeP * 2;
           ctx.fillStyle = 'rgba(255,255,255,.92)';
           ctx.beginPath(); ctx.roundRect(lx - 7 * dpr, ly - 15 * dpr, tw + 14 * dpr, 22 * dpr, 11 * dpr); ctx.fill();
           ctx.fillStyle = col; ctx.fillText(txt, lx, ly);
@@ -930,6 +934,35 @@
       requestAnimationFrame(dibuja);
     }
     requestAnimationFrame(dibuja);
+  })();
+
+  // ---------- La bola viaja con el scroll hasta el centro de la rueda (como en su web) ----------
+  (function () {
+    const zonaV = document.getElementById('esferaZona');
+    const rueda = document.querySelector('.rueda');
+    const globos = zonaV.querySelectorAll('.globo');
+    let tx = 0, ty = 0, esc = 1;
+    const suave = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // entrada y salida suaves
+    function viaja() {
+      // Posición natural de la bola (sin el desplazamiento que ya lleva) y de la rueda, en la página
+      const rz = zonaV.getBoundingClientRect(), rr = rueda.getBoundingClientRect();
+      const zx = rz.left + rz.width / 2 - tx + scrollX, zy = rz.top + rz.height / 2 - ty + scrollY;
+      const zw = rz.width / esc;
+      const rx = rr.left + rr.width / 2 + scrollX, ry = rr.top + rr.height / 2 + scrollY;
+      // Termina cuando el centro de la rueda está en mitad de la pantalla
+      const fin = Math.max(1, ry - innerHeight / 2);
+      viajeP = quieto ? 0 : Math.min(1, Math.max(0, scrollY / fin));
+      const p = suave(viajeP);
+      const escFinal = (rr.width * 0.33) / (zw * 0.33);    // la perla encaja dentro del anillo de marcas
+      tx = (rx - zx) * p; ty = (ry - zy) * p; esc = 1 + (escFinal - 1) * p;
+      zonaV.style.transform = `translate(${tx}px, ${ty}px) scale(${esc})`;
+      const malla = String(Math.max(0, 1 - viajeP * 1.6));          // en «Qué hacemos» solo queda la esfera, limpia
+      globos.forEach(g => { g.style.opacity = malla; g.style.pointerEvents = viajeP > 0.6 ? 'none' : ''; });
+      rueda.classList.toggle('con-bola', viajeP > 0.97);
+    }
+    addEventListener('scroll', viaja, { passive: true });
+    addEventListener('resize', viaja);
+    viaja();
   })();
 
   // ---------- Barra de progreso de lectura ----------
