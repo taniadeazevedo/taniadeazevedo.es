@@ -8,7 +8,7 @@
    OJO: el nombre del canal se ve en el código de la web; no mandes nunca aquí datos privados.
    ============================================================ */
 (() => {
-  const CANAL = 'https://ntfy.sh/tania-web-6e751f323a59';                  // canal de avisos (el mismo nombre se escribe en la app ntfy)
+  const CANAL = 'https://avisos.avisos-bfc.workers.dev';                    // intermediario en Cloudflare: reenvía los avisos a ntfy (ntfy.sh bloquea los envíos directos desde el navegador)
   const ESPERA = 4;                                                        // segundos con la página a la vista antes de dar la visita por buena
   const ALTO_IMPOSIBLE = 3500;                                             // ninguna pantalla real es tan alta: es un robot "fotografiando" la página
   const MAXIMO = 20;                                                       // tope de avisos por visita (el resumen final no cuenta)
