@@ -310,19 +310,41 @@
   requestAnimationFrame(frame);
 })();
 
-// Botón flotante de WhatsApp (en todas las páginas). El número y el mensaje inicial se cambian aquí.
+// Botón flotante de contacto (en todas las páginas): se despliega con «Agendar una llamada» y WhatsApp.
+// El número, el mensaje inicial y el enlace de la agenda se cambian aquí.
 (function () {
   var NUMERO = '34634756022';                          // con prefijo del país y sin + ni espacios
   var MENSAJE = 'Hola Tania, te escribo desde tu portafolio.';
+  var CAL = 'https://cal.com/taniadeazevedo/llamada';  // página de reservas de Cal.com
   var url = 'https://wa.me/' + NUMERO + '?text=' + encodeURIComponent(MENSAJE);
-  var a = document.createElement('a');
-  a.className = 'v2-wa';
-  a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-  a.setAttribute('aria-label', 'Escríbeme por WhatsApp');
-  a.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span class="v2-wa-tip" aria-hidden="true">Escríbeme por WhatsApp</span>';
-  document.body.appendChild(a);
-  // el enlace de WhatsApp del bloque de contacto usa el mismo número
+  var ICONO_WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>';
+  var ICONO_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+  var ICONO_CHAT = '<svg class="v2-fab-i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v8a2.5 2.5 0 01-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 014 13.5z"/></svg><svg class="v2-fab-i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  var fab = document.createElement('div');             // contenedor fijo en la esquina
+  fab.className = 'v2-fab';
+  fab.innerHTML =
+    '<div class="v2-fab-menu" id="v2-fab-menu">' +
+      '<a class="v2-fab-item" id="v2-cal-fab" href="' + CAL + '" target="_blank" rel="noopener noreferrer">' + ICONO_CAL + '<span>Agendar una llamada</span></a>' +
+      '<a class="v2-fab-item v2-wa" href="' + url + '" target="_blank" rel="noopener noreferrer">' + ICONO_WA + '<span>Escribir por WhatsApp</span></a>' +
+    '</div>' +
+    '<button class="v2-fab-btn" type="button" aria-label="Contactar" aria-expanded="false" aria-controls="v2-fab-menu">' + ICONO_CHAT + '</button>';
+  document.body.appendChild(fab);
+
+  var boton = fab.querySelector('.v2-fab-btn');
+  function abrir(si) {                                  // abre o cierra el menú y avisa a los lectores de pantalla
+    fab.classList.toggle('is-open', si);
+    boton.setAttribute('aria-expanded', si ? 'true' : 'false');
+    boton.setAttribute('aria-label', si ? 'Cerrar' : 'Contactar');
+  }
+  boton.addEventListener('click', function () { abrir(!fab.classList.contains('is-open')); });
+  document.addEventListener('click', function (e) { if (!fab.contains(e.target)) abrir(false); });   // un clic fuera lo cierra
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && fab.classList.contains('is-open')) { abrir(false); boton.focus(); } });
+  fab.querySelectorAll('.v2-fab-item').forEach(function (it) { it.addEventListener('click', function () { abrir(false); }); });
+
+  // los enlaces del bloque de contacto usan los mismos datos
   var link = document.getElementById('v2-wa-link'); if (link) link.href = url;
+  var cal = document.getElementById('v2-cal-link'); if (cal) cal.href = CAL;
 })();
 
 

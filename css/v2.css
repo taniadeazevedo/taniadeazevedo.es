@@ -427,6 +427,7 @@ a.v2-exp-icon:hover { transform: translateY(-2px) rotate(-4deg); }
 .v2-contact-mail { display: inline-flex; align-items: center; gap: 10px; margin-top: auto; padding-bottom: 4px; border-bottom: 1px solid rgb(230 214 255 / 35%); font: 600 clamp(16px, 1.3vw, 19px)/1.2 var(--v2-display); color: var(--v2-lilac-2); text-decoration: none; word-break: break-all; transition: border-color .25s ease, color .25s ease; }
 .v2-contact-mail svg, .v2-contact-in-link svg { width: 14px; height: 14px; flex-shrink: 0; }
 .v2-contact-mail:hover { color: #fff; border-color: #fff; }
+.v2-contact-cal { margin-top: 26px; }
 .v2-contact-hint { margin: 16px 0 0; font: 400 14px/1.4 var(--v2-display); color: var(--v2-ink-3); }
 .v2-contact-hint kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; margin: 0 2px; border-radius: 7px; border: 1px solid rgb(246 242 255 / 24%); font: 600 12px/1 var(--v2-display); color: var(--v2-ink-2); }
 .v2-contact-in-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; font: 500 15px/1 var(--v2-display); color: var(--v2-ink-2); text-decoration: none; transition: color .2s ease; }
@@ -512,17 +513,23 @@ a.v2-exp-icon:hover { transform: translateY(-2px) rotate(-4deg); }
 .v2-work-title { margin-top: 8px; font-size: clamp(22px, 2vw, 30px); line-height: 1.1; }
 .v2-work-more p { margin-top: 10px; font-size: 15.5px; color: var(--v2-ink-2); }
 
-/* ---- botón flotante de WhatsApp ---- */
-.v2-wa { position: fixed; right: clamp(14px, 2vw, 26px); bottom: clamp(14px, 2vw, 26px); z-index: 50; width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #1b0e38 0%, #4a22a0 100%); border: 1px solid rgb(230 214 255 / 42%); box-shadow: 0 10px 28px rgb(0 0 0 / 40%), inset 0 1px 0 rgb(255 255 255 / 14%); text-decoration: none; transition: transform .3s var(--v2-ease), background .25s ease, border-color .25s ease, opacity .25s ease; }
-.v2-wa svg { width: 26px; height: 26px; }
-.v2-wa:hover { transform: translateY(-3px); background: linear-gradient(135deg, #271352 0%, #6232c4 100%); border-color: rgb(230 214 255 / 70%); }
-.v2-wa:focus-visible { outline: 2px solid var(--v2-lilac); outline-offset: 3px; }
-.v2-wa-tip { position: absolute; right: calc(100% + 12px); top: 50%; transform: translate(6px, -50%); padding: 8px 12px; border-radius: 10px; background: #15121d; border: 1px solid var(--v2-line); color: #fff; font: 500 13px/1 var(--v2-display); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .25s var(--v2-ease); }
-.v2-wa:hover .v2-wa-tip, .v2-wa:focus-visible .v2-wa-tip { opacity: 1; transform: translate(0, -50%); }
-.v2-menu-open .v2-wa { opacity: 0; pointer-events: none; }
-@media (hover: none) { .v2-wa-tip { display: none; } }
+/* ---- botón flotante de contacto: se despliega con «Agendar una llamada» y WhatsApp ---- */
+.v2-fab { position: fixed; right: clamp(14px, 2vw, 26px); bottom: clamp(14px, 2vw, 26px); z-index: 50; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; transition: opacity .25s ease; }
+.v2-fab-btn { position: relative; width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; padding: 0; cursor: pointer; color: #fff; background: linear-gradient(135deg, #1b0e38 0%, #4a22a0 100%); border: 1px solid rgb(230 214 255 / 42%); box-shadow: 0 10px 28px rgb(0 0 0 / 40%), inset 0 1px 0 rgb(255 255 255 / 14%); transition: transform .3s var(--v2-ease), background .25s ease, border-color .25s ease; }
+.v2-fab-btn svg { grid-area: 1 / 1; width: 24px; height: 24px; transition: opacity .2s ease, transform .3s var(--v2-ease); }
+.v2-fab-i-x { opacity: 0; transform: rotate(-60deg) scale(.7); }
+.v2-fab.is-open .v2-fab-i-chat { opacity: 0; transform: rotate(60deg) scale(.7); }
+.v2-fab.is-open .v2-fab-i-x { opacity: 1; transform: none; }
+.v2-fab-btn:hover { transform: translateY(-3px); background: linear-gradient(135deg, #271352 0%, #6232c4 100%); border-color: rgb(230 214 255 / 70%); }
+.v2-fab-btn:focus-visible, .v2-fab-item:focus-visible { outline: 2px solid var(--v2-lilac); outline-offset: 3px; }
+.v2-fab-menu { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; opacity: 0; visibility: hidden; transform: translateY(8px); pointer-events: none; transition: opacity .2s ease, transform .25s var(--v2-ease), visibility 0s linear .25s; }
+.v2-fab.is-open .v2-fab-menu { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition-delay: 0s; }
+.v2-fab-item { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 20px 0 16px; border-radius: 999px; background: #15121d; border: 1px solid var(--v2-line); color: #fff; text-decoration: none; white-space: nowrap; font: 500 14px/1 var(--v2-display); box-shadow: 0 10px 28px rgb(0 0 0 / 35%); transition: background .2s ease, border-color .2s ease, transform .25s var(--v2-ease); }
+.v2-fab-item svg { width: 20px; height: 20px; flex-shrink: 0; }
+.v2-fab-item:hover { background: #271352; border-color: rgb(230 214 255 / 55%); transform: translateY(-2px); }
+.v2-menu-open .v2-fab { opacity: 0; pointer-events: none; }
 .v2-foot-in { padding-right: calc(clamp(8px, 2vw, 36px) + 70px); }
-@media (prefers-reduced-motion: reduce) { .v2-wa, .v2-wa-tip { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .v2-fab, .v2-fab-btn, .v2-fab-btn svg, .v2-fab-menu, .v2-fab-item { transition: none; } }
 
 /* Proyectos destacados: tres bloques iguales en una fila */
 .v2-work, .v2-work--madrid, .v2-work--malaga, .v2-work--liv, .v2-work--web { grid-column: span 4; }

@@ -97,8 +97,8 @@ html[data-t="lila"] .v2-submit:hover { background: rgb(29 21 48 / 7%); border-co
 html[data-t="lila"] .v2-submit:focus-visible { outline-color: var(--v2-lilac); }
 html[data-t="lila"] .v2-form-status { color: var(--v2-lilac); }
 html[data-t="lila"] .v2-foot-icons a:hover { color: var(--v2-ink); }
-html[data-t="lila"] .v2-wa { background: var(--v2-ink); border-color: transparent; color: #f4effc; box-shadow: 0 10px 26px rgb(29 21 48 / 22%); }
-html[data-t="lila"] .v2-wa:hover { background: var(--v2-action); color: #fff; }
+html[data-t="lila"] .v2-fab-btn, html[data-t="lila"] .v2-fab-item { background: var(--v2-ink); border-color: transparent; color: #f4effc; box-shadow: 0 10px 26px rgb(29 21 48 / 22%); }
+html[data-t="lila"] .v2-fab-btn:hover, html[data-t="lila"] .v2-fab-item:hover { background: var(--v2-action); color: #fff; border-color: transparent; }
 
 @media (max-width: 1180px) { html[data-t="lila"] .v2-works { flex-direction: column; align-items: flex-start; gap: 10px; } }
 @media (max-width: 900px) {

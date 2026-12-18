@@ -148,6 +148,7 @@
     const h = a.getAttribute('href') || '';                                // y su destino
     const importante = /\.pdf(\?|$)/i.test(h) ? ['cv', 'Han descargado tu CV', 'CV en PDF', 'page_facing_up']
       : /wa\.me|whatsapp/i.test(h) ? ['wa', 'Te han pulsado WhatsApp', 'Botón de WhatsApp', 'speech_balloon']
+      : /cal\.com/i.test(h) ? ['cita', 'Quieren agendar una llamada', 'Botón de Cal.com', 'calendar']
       : /^mailto:taniadeazevedoribeiro@/i.test(h) ? ['mail', 'Han pulsado tu email', 'Enlace a tu correo', 'e-mail']
       : /linkedin\.com/i.test(h) ? ['linkedin', 'Han abierto tu LinkedIn', 'Enlace a LinkedIn', 'briefcase']
       : null;                                                              // cualquier otro enlace
