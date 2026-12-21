@@ -514,7 +514,8 @@ a.v2-exp-icon:hover { transform: translateY(-2px) rotate(-4deg); }
 .v2-work-more p { margin-top: 10px; font-size: 15.5px; color: var(--v2-ink-2); }
 
 /* ---- botón flotante de contacto: se despliega con «Agendar una llamada» y WhatsApp ---- */
-.v2-fab { position: fixed; right: clamp(14px, 2vw, 26px); bottom: clamp(14px, 2vw, 26px); z-index: 50; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; transition: opacity .25s ease; }
+.v2-fab { position: fixed; right: clamp(14px, 2vw, 26px); bottom: clamp(14px, 2vw, 26px); z-index: 50; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; transition: opacity .25s ease; pointer-events: none; }
+.v2-fab-btn { pointer-events: auto; }
 .v2-fab-btn { position: relative; width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; padding: 0; cursor: pointer; color: #fff; background: linear-gradient(135deg, #1b0e38 0%, #4a22a0 100%); border: 1px solid rgb(230 214 255 / 42%); box-shadow: 0 10px 28px rgb(0 0 0 / 40%), inset 0 1px 0 rgb(255 255 255 / 14%); transition: transform .3s var(--v2-ease), background .25s ease, border-color .25s ease; }
 .v2-fab-btn svg { grid-area: 1 / 1; width: 24px; height: 24px; transition: opacity .2s ease, transform .3s var(--v2-ease); }
 .v2-fab-i-x { opacity: 0; transform: rotate(-60deg) scale(.7); }
